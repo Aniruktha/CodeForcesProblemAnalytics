@@ -1,0 +1,1143 @@
+problem_link,problem_id,problem_idx,short_id,contest_number,problem_name,problem_statement,problem_solution,problem_input,problem_output,problem_tags,problem_dificulty,file_name,editorial_link,problem_editorial,tags,problem_difficulty,rating,name
+https://codeforces.com//contest/1706/problem/A,1466351,,1706A,1706,A. Another String Minimization Problem,"You have a sequence a_1, a_2,
+ldots, a_n of length n, consisting of integers between 1 and m. You also
+have a string s, consisting of m characters .You are going to perform
+the following n operations. At the i-th (1
+le i
+le n) operation, you replace either the a_i-th the (m + 1 - a_i)-th
+character of s with . You can replace the character at any position
+multiple times through the operations. Find the lexicographically
+smallest string you can get after these operations.A string x is
+lexicographically smaller than a string y of the same length if and only
+if in the first position where x and y differ, the string x has a letter
+that appears earlier in the alphabet than the corresponding letter in y.
+","['#include <bits/stdc++.h>\nusing namespace std;\n\ntemplate<typename T>\nvoid chmin(T& x, const T& y) {\n\tif (x > y) x = y;\n}\ntemplate<typename T>\nvoid chmax(T& x, const T& y) {\n\tif (x < y) x = y;\n}\ntypedef int64_t s64;\ntypedef uint64_t u64;\ntypedef uint32_t u32;\ntypedef pair<int, int> pii;\n#define rep(i, l, r) for (int i = l; i <= r; ++i)\n#define per(i, r, l) for (int i = r; i >= l; --i)\n#define rep0(i, l, r) for (int i = l; i < r; ++i)\n#define gc (c = getchar())\nchar readc() {\n\tchar c;\n\twhile (isspace(gc))\n\t\t;\n\treturn c;\n}\nint read() {\n\tchar c;\n\twhile (gc < \'-\')\n\t\t;\n\tif (c == \'-\') {\n\t\tint x = gc - \'0\';\n\t\twhile (gc >= \'0\') x = x * 10 + c - \'0\';\n\t\treturn -x;\n\t}\n\tint x = c - \'0\';\n\twhile (gc >= \'0\') x = x * 10 + c - \'0\';\n\treturn x;\n}\n#undef gc\n\nconst int N = 55;\n\nchar ans[N];\nint T, n, m;\n\nint main() {\n#ifdef local\n\tfreopen(""1.in"", ""r"", stdin);\n#endif\n\tT = read();\n\twhile (T--) {\n\t\tn = read();\n\t\tm = read();\n\t\trep(i, 1, m) ans[i] = \'B\';\n\t\trep(i, 1, n) {\n\t\t\tint a = read();\n\t\t\ta = min(a, m - a + 1);\n\t\t\tif (ans[a] == \'B\')\n\t\t\t\tans[a] = \'A\';\n\t\t\telse\n\t\t\t\tans[m - a + 1] = \'A\';\n\t\t}\n\t\trep(i, 1, m) putchar(ans[i]);\n\t\tputchar(\'\\n\');\n\t}\n}']",,,"['2-sat', 'constructive algorithms', 'greedy', 'string suffix structures', 'strings']",800,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\A. Another String Minimization Problem.json,https://codeforces.com//blog/entry/105008,"Letâs iterate through the elements of . For convenience, weâll make . If
+the -th character of is not currently , then we should replace it.
+Otherwise, we replace the -th character. This is because if we have the
+choice between replacing two characters, replacing the one with the
+smaller index will result in a lexicographically smaller
+string.Alternatively, we can keep track of how many times either or
+appears in for each . If they appear times, neither of these indices in
+can become . If they appear time, it is optimal to set the -th character
+to , since this will produce a lexicographically smaller string.
+Otherwise, they appear at least times, and it is possible to set both
+the -th and -th character to .
+","['2-sat', 'constructive algorithms', 'greedy', 'string suffix structures', 'strings']",800,800,A. Another String Minimization Problem
+https://codeforces.com//contest/1400/problem/C,709185,,1400C,1400,C. Binary String Reconstruction,"Consider the following process. You have a binary string (a string where
+each character is either or ) w of length n and an integer x. You build
+a new binary string s consisting of n characters. The i-th character of
+s is chosen as follows: if the character w_{i-x} exists and is equal to
+, then s_i is (formally, if i > x and w_{i-x} = , then s_i = ); if the
+character w_{i+x} exists and is equal to , then s_i is (formally, if i +
+x
+le n and w_{i+x} = , then s_i = ); if both of the aforementioned
+conditions are false, then s_i is . You are given the integer x and the
+resulting string s. Reconstruct the original string w.
+","['#include <algorithm>\n#include <array>\n#include <cassert>\n#include <iostream>\n#include <vector>\nusing namespace std;\n\ntemplate<typename T> ostream& operator<<(ostream &os, const vector<T> &v) { os << \'{\'; string sep; for (const auto &x : v) os << sep << x, sep = "", ""; return os << \'}\'; }\ntemplate<typename T, size_t size> ostream& operator<<(ostream &os, const array<T, size> &arr) { os << \'{\'; string sep; for (const auto &x : arr) os << sep << x, sep = "", ""; return os << \'}\'; }\ntemplate<typename A, typename B> ostream& operator<<(ostream &os, const pair<A, B> &p) { return os << \'(\' << p.first << "", "" << p.second << \')\'; }\n\nvoid dbg_out() { cerr << endl; }\ntemplate<typename Head, typename... Tail> void dbg_out(Head H, Tail... T) { cerr << \' \' << H; dbg_out(T...); }\n\n#ifdef NEAL_DEBUG\n#define dbg(...) cerr << ""("" << #__VA_ARGS__ << ""):"", dbg_out(__VA_ARGS__)\n#else\n#define dbg(...)\n#endif\n\n\nvoid run_case() {\n    string S;\n    int X;\n    cin >> S >> X;\n    int N = int(S.size());\n    string W(N, \'1\');\n\n    for (int i = 0; i < N; i++)\n        if (S[i] == \'0\') {\n            if (i - X >= 0)\n                W[i - X] = \'0\';\n\n            if (i + X < N)\n                W[i + X] = \'0\';\n        }\n\n    for (int i = 0; i < N; i++) {\n        bool one = false;\n        one = one || (i - X >= 0 && W[i - X] == \'1\');\n        one = one || (i + X < N && W[i + X] == \'1\');\n\n        if (S[i] != one + \'0\') {\n            cout << -1 << \'\\n\';\n            return;\n        }\n    }\n\n    cout << W << \'\\n\';\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n#ifndef NEAL_DEBUG\n    cin.tie(nullptr);\n#endif\n\n    int tests;\n    cin >> tests;\n\n    while (tests-- > 0)\n        run_case();\n}\n']",,,"['2-sat', 'brute force', 'constructive algorithms', 'greedy']",1500,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\EDUCATIONAL\C. Binary String Reconstruction.json,https://codeforces.com//blog/entry/81916,"Note that means ""either or ,"" whereas means ""both and ."" We can greedily
+solve this by starting out our string with all 1âs, then marking and as
+0 whenever we are forced to because . Then we can simply check whether
+all of the conditions are valid to confirm. Code: 90915688
+","['2-sat', 'brute force', 'constructive algorithms', 'greedy']",1500,1500,C. Binary String Reconstruction
+https://codeforces.com//contest/2018/problem/A,2905183,,2018A,2018,A. Cards Partition,"You have some cards. An integer between 1 and n is written on each card:
+specifically, for each i from 1 to n, you have a_i cards which have the
+number i written on them.There is also a shop which contains unlimited
+cards of each type. You have k coins, so you can buy k new cards in
+total, and the cards you buy can contain any integer , inclusive.After
+buying the new cards, you must partition your cards into decks,
+according to the following rules: all the decks must have the same size;
+there are no pairs of cards with the same value in the same deck. Find
+the maximum possible size of a deck after buying cards and partitioning
+them optimally.
+","['#include <bits/stdc++.h>\xa0using i64 = long long;using u64 = unsigned long long;using u32 = unsigned;\xa0void solve() {    int n;    i64 k;    std::cin >> n >> k;        std::vector<i64> a(n);    for (int i = 0; i < n; i++) {        std::cin >> a[i];    }    std::sort(a.begin(), a.end());        i64 sum = std::accumulate(a.begin(), a.end(), 0LL);    i64 mx = a[n - 1];        for (int i = n; i >= 1; i--) {        i64 need = mx * i;        need = std::max(need, sum + (i - sum % i) % i);        if (need - sum <= k) {            std::cout << i << ""\\n"";            return;        }    }}\xa0int main() {    std::ios::sync_with_stdio(false);    std::cin.tie(nullptr);        int t;    std::cin >> t;        while (t--) {        solve();    }        return 0;}']",,,"['2-sat', 'brute force', 'greedy', 'implementation', 'math']",1600,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\A. Cards Partition.json,https://codeforces.com//blog/entry/134420,"Note that there are types of cards, so the subsets have size at
+most , and the answer is at most .If , you can make subsets of size if
+and only if the following conditions are true: the number of cards () is
+a multiple of ; the maximum number of cards of some type () is . Proof:
+is the number of decks times . The number of decks is . Each deck can
+contain at most card of each type, so there are at most cards of each
+type in total. If the two conditions above hold, you can make a deck
+containing the types of cards with maximum frequency. You can show with
+some calculations that the conditions still hold after removing these
+cards. So you can prove by induction that the two conditions are
+sufficient to make decks of size . The same idea is used in problems
+like 1954D - Colored Balls and abc227_d - Project Planning.For a generic
+, the answer is if you can make the number of cards of type equal.
+Otherwise, for any choice of number of cards to buy, you can buy them
+without changing . It means that you need cards in total: if you have
+less than cards, you have to check if you can reach cards by buying at
+most new cards; if you already have or more cards at the beginning, you
+have to check if you can make a multiple of . Complexity:
+","['2-sat', 'brute force', 'greedy', 'implementation', 'math']",1600,1600,A. Cards Partition
+https://codeforces.com//contest/781/problem/B,96950,,781B,781,B. Innokenty and a Football League,"Innokenty is a president of a new football league in Byteland. The first
+task he should do is to assign short names to all clubs to be shown on
+TV next to the score. Of course, the short names should be distinct, and
+Innokenty wants that all short names consist of .Each club’s full name
+consist of two words: the team’s name and the hometown’s name, for
+example, """". Innokenty doesn’t want to assign strange short names, so he
+wants to choose such short names for each club that: the short name is
+the same as three first letters of the team’s name, for example, for the
+mentioned club it is """", or, the first two letters of the short name
+should be the same as the first two letters of the team’s name, while
+the third letter is the same as the first letter in the hometown’s name.
+For the mentioned club it is """". Apart from this, there is a rule that
+if for some club the second option of short name is chosen, then there
+should be no club, for which the first option is chosen which is the
+same as the first option for the club . For example, if the above
+mentioned club has short name """", then no club for which the first
+option is chosen can have short name equal to """". However, it is
+possible that some club have short name """", where """" are the first two
+letters of the team’s name, and """" is the first letter of hometown’s
+name. Of course, no two teams can have the same short name.Help
+Innokenty to choose a short name for each of the teams. If this is
+impossible, report that. If there are multiple answer, any of them will
+suit Innokenty. If for some team the two options of short name are
+equal, then Innokenty will formally think that only one of these options
+is chosen.
+","['#pragma comment(linker, ""/STACK:1000000000"")\n#define _CRT_SECURE_NO_WARNINGS\n#include <iostream>\n#include <cstdio>\n#include <vector>\n#include <algorithm>\n#include <string>\n#include <cstring>\n#include <queue>\n#include <deque>\n#include <map>\n#include <unordered_map>\n#include <set>\n#include <unordered_set>\n#include <bitset>\n#include <memory>\n#include <cassert>\n#include <cstdlib>\n#include <cmath>\n#include <ctime> \n#include <stack>\n\n#define mp make_pair\n#define pb push_back\n\ntypedef long long ll;\ntypedef long double ld;\ntypedef unsigned int uint;\n\nusing namespace std;\n\n\nconst int MAXN = 2002;\n\nvector <int> e[MAXN];\n\n\nint tp[MAXN];\n\nvector <int> mdf;\nint n;\n\nbool dfs(int v)\n{\n\tint nv = ((v < n) ? v : (2 * n - 1 - v));\n\tif (tp[nv] == v) return true;\n\tif (tp[nv] != -1) return false;\n\tmdf.push_back(nv);\n\ttp[nv] = v;\n\tfor (int i = 0; i < e[v].size(); i++)\n\t\tif (!dfs(e[v][i])) return false;\n\treturn true;\n}\n\nstring s1[MAXN];\nstring s2[MAXN];\nstring n1[MAXN];\nstring n2[MAXN];\n\nint main()\n{\n\tios_base::sync_with_stdio(0);\n\t//freopen(""input.txt"", ""r"", stdin); freopen(""output.txt"", ""w"", stdout);\n\tcin >> n;\n\tfor (int i = 0; i < n; i++)\n\t{\n\t\ttp[i] = -1;\n\t\tcin >> s1[i] >> s2[i];\n\t\tn2[i] = s1[i].substr(0, 2) + s2[i].substr(0, 1);\n\t\tn1[i] = s1[i].substr(0, 3);\n\t}\n\tfor (int i = 0; i < n; i++)\n\t{\n\t\tfor (int j = i + 1; j < n; j++)\n\t\t{\n\t\t\tif (n1[i] == n1[j])\n\t\t\t{\n\t\t\t\te[i].push_back(2 * n - 1 - j);\n\t\t\t\te[j].push_back(2 * n - 1 - i);\n\t\t\t}\n\t\t\tif (n2[i] == n2[j])\n\t\t\t{\n\t\t\t\te[2 * n - 1 - j].push_back(i);\n\t\t\t\te[2 * n - 1 - i].push_back(j);\n\t\t\t}\n\t\t}\n\t}\n\tfor (int i = 0; i < n; i++)\n\t{\n\t\tfor (int j = 0; j < n; j++)\n\t\t{\n\t\t\tif ((n2[i] == n1[j]) || (n1[j] == n1[i])) e[2 * n - 1 - i].push_back(2 * n - 1 - j), e[j].push_back(i);\n\t\t}\n\t}\n\tfor (int i = 0; i < n; i++)\n\t{\n\t\tif (tp[i] != -1) continue;\n\t\tmdf.clear();\n\t\tif (!dfs(i))\n\t\t{\n\t\t\tfor (int j = 0; j < mdf.size(); j++)\n\t\t\t{\n\t\t\t\ttp[mdf[j]] = -1;\n\t\t\t}\n\t\t\tif (!dfs(2 * n - 1 - i))\n\t\t\t{\n\t\t\t\tcout << ""NO"" << endl;\n\t\t\t\treturn 0;\n\t\t\t}\n\t\t}\n\t}\n\tcout << ""YES"" << endl;\n\tfor (int i = 0; i < n; i++)\n\t{\n\t\tif (tp[i] == i) cout << n1[i] << endl;\n\t\telse cout << n2[i] << endl;\n\t}\n\treturn 0;\n}']",,,"['2-sat', 'brute force', 'graph matchings', 'graphs', 'greedy', 'implementation', 'shortest paths', 'strings']",1900,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\B. Innokenty and a Football League.json,https://codeforces.com//blog/entry/50854,"Let us write and for first and second options for -th club name.If all
+are distinct, we can assign all of them to be club names without
+conflict. Otherwise, suppose that for clubs , we have , hence we canât
+use them simultaneously. Note that, say, choosing and is also forbidden
+by the statement. It follows that we must use and as -th and -th club
+names respectively.If for some other club we now have , then we are
+forced to use as its name as well. We can process this kind of chain
+conflicts with a BFS-like procedure. If at any point we are forced to
+use the same name for two different clubs, then the answer is NO.
+Otherwise, resolving all conflicts will yield a correct
+assignment.Complexity: memory and time if implemented carefully (not
+necessary though).
+","['2-sat', 'brute force', 'graph matchings', 'graphs', 'greedy', 'implementation', 'shortest paths', 'strings']",1900,1900,B. Innokenty and a Football League
+https://codeforces.com//contest/1475/problem/F,877138,,1475F,1475,F. Unusual Matrix,"You are given two binary square matrices a and b of size n
+times n. A matrix is called binary if each of its elements is equal to 0
+or 1. You can do the following operations on the matrix a number of
+times (0 or more): vertical . You choose the number j (1
+le j
+le n) and for all i (1
+le i
+le n) do the following: a_{i, j} := a_{i, j}
+oplus 1 (
+oplus is the operation (exclusive or)). horizontal . You choose the
+number i (1
+le i
+le n) and for all j (1
+le j
+le n) do the following: a_{i, j} := a_{i, j}
+oplus 1. Note that the elements of the a matrix change after each
+operation.For example, if n=3 and the matrix a is:
+begin{pmatrix} 1 & 1 & 0
+0 & 0 & 1
+1 & 1 & 0
+end{pmatrix} Then the following sequence of operations shows an example
+of transformations: vertical , j=1. a=
+begin{pmatrix} 0 & 1 & 0
+1 & 0 & 1
+0 & 1 & 0
+end{pmatrix} horizontal , i=2. a=
+begin{pmatrix} 0 & 1 & 0
+0 & 1 & 0
+0 & 1 & 0
+end{pmatrix} vertical , j=2. a=
+begin{pmatrix} 0 & 0 & 0
+0 & 0 & 0
+0 & 0 & 0
+end{pmatrix} Check if there is a sequence of operations such that the
+matrix a becomes equal to the matrix b.
+","['#pragma GCC optimize (""O3"")\n#pragma GCC target (""sse4"")\n\n#include <algorithm>\n#include <array>\n#include <bitset>\n#include <cassert>\n#include <chrono>\n#include <cmath>\n#include <complex>\n#include <cstdio>\n#include <cstdlib>\n#include <cstring>\n#include <ctime>\n#include <deque>\n#include <iostream>\n#include <iomanip>\n#include <map>\n#include <numeric>\n#include <queue>\n#include <random>\n#include <set>\n#include <stack>\n#include <string>\n#include <unordered_map>\n#include <vector>\n#include <ext/pb_ds/tree_policy.hpp>\n#include <ext/pb_ds/assoc_container.hpp>\n\nusing namespace std;\nusing namespace __gnu_pbds;\ntemplate <class T> using Tree = tree<T, null_type, less<T>, rb_tree_tag,tree_order_statistics_node_update>;\n\ntypedef long long ll;\ntypedef long double ld;\ntypedef double db;\ntypedef string str;\n\ntypedef pair<int, int> pi;\ntypedef pair<ll, ll> pl;\ntypedef pair<db, db> pd;\n\ntypedef vector<int> vi;\ntypedef vector<bool> vb;\ntypedef vector<ll> vl;\ntypedef vector<db> vd;\ntypedef vector<str> vs;\ntypedef vector<pi> vpi;\ntypedef vector<pl> vpl;\ntypedef vector<pd> vpd;\n\n#define mp make_pair\n#define f first\n#define s second\n#define sz(x) (int) (x).size()\n#define all(x) begin(x), end(x)\n#define rall(x) (x).rbegin(), (x).rend()\n#define sor(x) sort(all(x))\n#define rsz resize\n#define resz resize\n#define ins insert\n#define ft front()\n#define bk back()\n#define pf push_front\n#define pb push_back\n#define eb emplace_back\n#define lb lower_bound\n#define ub upper_bound\n\n#define f1r(i, a, b) for(int i = (a); i < (b); ++i)\n#define f0r(i, a) f1r(i, 0, a)\n#define FOR(i, a, b) for (int i = (a); i < (b); ++i)\n#define F0R(i, a) FOR(i,0,a)\n#define ROF(i, a, b) for (int i = (b) - 1; i >= (a); --i)\n#define R0F(i, a) ROF(i, 0, a)\n#define trav(a, x) for (auto& a : x)\n\nmt19937 rng((uint32_t) chrono::steady_clock::now().time_since_epoch().count());\n\ntemplate<class T> bool ckmin(T& a, const T& b) { return b < a ? a = b, 1 : 0; }\ntemplate<class T> bool ckmax(T& a, const T& b) { return a < b ? a = b, 1 : 0; }\ntemplate<class T> using V = vector<T>;\n\n#ifdef LOCAL\n#define dbg(...) debug(#__VA_ARGS__, __VA_ARGS__);\n#else\n#define dbg(...) 17;\n#endif\n\ntemplate<typename T, typename S> ostream& operator << (ostream &os, const pair<T, S> &p) { return os << ""("" << p.first << "", "" << p.second << "")""; }\ntemplate<typename C, typename T = decay<decltype(*begin(declval<C>()))>, typename enable_if<!is_same<C, string>::value>::type* = nullptr>\nostream& operator << (ostream &os, const C &c) { bool f = true; os << ""{""; for (const auto &x : c) { if (!f) os << "", ""; f = false; os << x; } return os << ""}""; }\ntemplate<typename T> void debug(string s, T x) { cerr << s << "" = "" << x << ""\\n""; }\ntemplate<typename T, typename... Args> void debug(string s, T x, Args... args) { cerr << s.substr(0, s.find(\',\')) << "" = "" << x << "" | ""; debug(s.substr(s.find(\',\') + 2), args...); }\n\nconstexpr int pct(int x) { return __builtin_popcount(x); }\nconstexpr int bits(int x) { return 31 - __builtin_clz(x); } // floor(log2(x))\n\nnamespace input {\n    template<class T> void re(complex<T>& x);\n    template<class T1, class T2> void re(pair<T1, T2>& p);\n    template<class T> void re(vector<T>& a);\n    template<class T, int SZ> void re(array<T, SZ>& a);\n    template<class T> void re(T& x) { cin >> x; }\n    void re(double& x) { string t; re(t); x = stod(t); }\n    void re(ld& x) { string t; re(t); x = stold(t); }\n    template<class T, class... Ts> void re(T& t, Ts&... ts) {\n        re(t); re(ts...); }\n    template<class T> void re(complex<T>& x) { T a, b; re(a, b); x = cd(a, b); }\n    template<class T1, class T2> void re(pair<T1, T2>& p) { re(p.f, p.s); }\n    template<class T> void re(vector<T>& a) { F0R(i, sz(a)) re(a[i]); }\n    template<class T, int SZ> void re(array<T, SZ>& a) { F0R(i, SZ) re(a[i]); }\n}\n\nusing namespace input;\n\nnamespace output {\n    void pr(int x) { cout << x; }\n    void pr(long x) { cout << x; }\n    void pr(ll x) { cout << x; }\n    void pr(unsigned x) { cout << x; }\n    void pr(unsigned long x) { cout << x; }\n    void pr(unsigned long long x) { cout << x; }\n    void pr(float x) { cout << x; }\n    void pr(double x) { cout << x; }\n    void pr(ld x) { cout << x; }\n    void pr(char x) { cout << x; }\n    void pr(const char* x) { cout << x; }\n    void pr(const string& x) { cout << x; }\n    void pr(bool x) { pr(x ? ""true"" : ""false""); }\n    template<class T> void pr(const complex<T>& x) { cout << x; }\n    template<class T1, class T2> void pr(const pair<T1, T2>& x);\n    template<class T> void pr(const T& x);\n    template<class T, class... Ts> void pr(const T& t, const Ts&... ts) {\n        pr(t); pr(ts...); }\n    template<class T1, class T2> void pr(const pair<T1,T2>& x) {\n        pr(""{"", x.f, "", "", x.s, ""}""); }\n    template<class T> void pr(const T& x) {\n        pr(""{""); // const iterator needed for vector<bool>\n        bool fst = 1; for (const auto& a: x) pr(!fst ? "", "" : """", a), fst = 0;\n        pr(""}""); }\n    void ps() { pr(""\\n""); } // print w/ spaces\n    template<class T, class... Ts> void ps(const T& t, const Ts&... ts) {\n        pr(t); if (sizeof...(ts)) pr("" ""); ps(ts...); }\n    void pc() { pr(""]\\n""); } // debug w/ commas\n    template<class T, class... Ts> void pc(const T& t, const Ts&... ts) {\n        pr(t); if (sizeof...(ts)) pr("", ""); pc(ts...); }\n}\n\nusing namespace output;\n\nnamespace io {\n    void setIn(string s) { freopen(s.c_str(), ""r"", stdin); }\n    void setOut(string s) { freopen(s.c_str(), ""w"", stdout); }\n    void setIO(string s = """") {\n        cin.sync_with_stdio(0); cin.tie(0);\n        if (sz(s)) { setIn(s + "".in""), setOut(s + "".out""); }\n    }\n}\n\nusing namespace io;\n\nconst int MOD = 1e9 + 7; // 998244353;\nconst ld PI = acos((ld) -1);\n\ntypedef std::decay <decltype(MOD)>::type mod_t;\nstruct mi {\n    mod_t val;\n    explicit operator mod_t() const { return val; }\n    mi() { val = 0; }\n    mi(const long long& v) {\n        val = (-MOD <= v && v <= MOD) ? v : v % MOD;\n        if (val < 0) val += MOD; }\n    friend std::istream& operator >> (std::istream& in, mi& a) { \n        long long x; std::cin >> x; a = mi(x); return in; }\n    friend std::ostream& operator << (std::ostream& os, const mi& a) { return os << a.val; }\n    friend void pr(const mi& a) { pr(a.val); }\n    friend void re(mi& a) { ll x; re(x); a = mi(x); }\n    friend bool operator == (const mi& a, const mi& b) { return a.val == b.val; }\n    friend bool operator != (const mi& a, const mi& b) { return !(a == b); }    \n    friend bool operator < (const mi& a, const mi& b) { return a.val < b.val; }\n    friend bool operator > (const mi& a, const mi& b) { return a.val > b.val; }\n    friend bool operator <= (const mi& a, const mi& b) { return a.val <= b.val; }\n    friend bool operator >= (const mi& a, const mi& b) { return a.val >= b.val; }\n    mi operator - () const { return mi(-val); }\n    mi& operator += (const mi& m) {\n        if ((val += m.val) >= MOD) val -= MOD;\n        return *this; }\n    mi& operator -= (const mi& m) {\n        if ((val -= m.val) < 0) val += MOD;\n        return *this; }\n    mi& operator *= (const mi& m) { val = (long long) val * m.val % MOD;\n        return *this; }\n    friend mi pow(mi a, long long p) {\n        mi ans = 1; assert(p >= 0);\n        for (; p; p /= 2, a *= a) if (p & 1) ans *= a;\n        return ans; }\n    friend mi inv(const mi& a) { assert(a != 0); return pow(a, MOD - 2); }\n    mi& operator /= (const mi& m) { return (*this) *= inv(m); }\n    friend mi operator + (mi a, const mi& b) { return a += b; }\n    friend mi operator - (mi a, const mi& b) { return a -= b; }\n    friend mi operator * (mi a, const mi& b) { return a *= b; }\n    friend mi operator / (mi a, const mi& b) { return a /= b; }\n};\ntypedef pair<mi, mi> pmi;\ntypedef vector<mi> vmi;\ntypedef vector<pmi> vpmi;\n\nconst int N = 1005;\n\nint a[N][N];\nint b[N][N];\n\nint main() {\n    setIO("""");\n\n    int tt; re(tt);\n    while (tt--) {\n        int n; re(n);\n        f0r(i, n) {\n            string s; re(s);\n            f0r(j, n) {\n                a[i][j] = s[j] - \'0\';\n            }\n        }\n        f0r(i, n) {\n            string s; re(s);\n            f0r(j, n) {\n                b[i][j] = s[j] - \'0\';\n            }\n        }\n        f0r(i, n) f0r(j, n) a[i][j] ^= b[i][j];\n        bool ok = true;\n        f1r(i, 1, n) {\n            int sum = 0;\n            f0r(j, n) {\n                int val = a[i][j] ^ a[0][j];\n                sum += val;\n            }\n            if (sum != 0 && sum != n) {\n                ok = false;\n            }\n        }\n        if (ok) ps(""YES"");\n        else ps(""NO"");\n    }\n    return 0;\n}']",,,"['2-sat', 'brute force', 'constructive algorithms']",1900,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV3\F. Unusual Matrix.json,https://codeforces.com//blog/entry/87188,"It is clear that the order of operations does not affect the final
+result, also it makes no sense to apply the same operation more than
+once (by the property of the operation). Letâs construct a sequence of
+operations that will reduce the matrix to the matrix (if the answer
+exists). Letâs try iterate over: will we use the operation ""horizontal
+"".Now, by the each element of the first line (), we can understand
+whether it is necessary to apply the operation ""vertical "" (if ). Letâs
+apply all necessary operations ""vertical "". It remains clear whether it
+is necessary to apply the operation ""horizontal "" for (). Letâs look at
+each element of the first column () by it you can understand whether it
+is necessary to apply the operation ""horizontal "" (if ).
+","['2-sat', 'brute force', 'constructive algorithms']",1900,1900,F. Unusual Matrix
+https://codeforces.com//contest/228/problem/E,1859,,228E,228,E. The Road to Berland is Paved With Good Intentions,"Berland has cities, some of them are connected by bidirectional roads.
+For each road we know whether it is asphalted or not.The King of Berland
+Valera II wants to asphalt all roads of Berland, for that he gathered a
+group of workers. Every day Valera chooses exactly one city and orders
+the crew to asphalt all roads that come from the city. The valiant crew
+fulfilled the King’s order in a day, then workers went
+home.Unfortunately, not everything is as great as Valera II would like.
+The main part of the group were gastarbeiters illegal immigrants who are
+enthusiastic but not exactly good at understanding orders in Berlandian.
+Therefore, having received orders to asphalt the roads coming from some
+of the city, the group asphalted all non-asphalted roads coming from the
+city, and vice versa, took the asphalt from the roads that had it.Upon
+learning of this progress, Valera II was very upset, but since it was
+too late to change anything, he asked you to make a program that
+determines whether you can in some way asphalt Berlandian roads in at
+most days. Help the king.
+","['// AntiFate\n#include <iostream>\n#include <cstdio>\n#include <cstdlib>\n#include <cmath>\n#include <ctime>\n#include <algorithm>\n#include <cstring>\n#include <vector>\n#include <string>\n#include <set>\n#include <map>\nusing namespace std;\ntypedef long long ll;\n#define rep(i,n) for(int i=0;i<(n);++i)\n#define fab(i,a,b) for(int i=(a);i<=(b);++i)\n#define fba(i,b,a) for(int i=(b);i>=(a);--i)\n#define clr(a) memset(a,0,sizeof(a))\n#define fec(i,a) for(__typeof((a).end())i=(a).begin();i!=(a).end();++i)\n#define fpc(i,j,v) for(int i=a[v],j;j=to[i],i;i=nx[i])\n\n#define N 111\n\nint f[N], g[N];\n\nint fd(int x)\n{\n    int y = x, z = 0;\n    while (f[x])\n    {\n        z ^= g[x];\n        x = f[x];\n    }\n    while (f[y])\n    {\n        int t = g[y];\n        g[y] = z;\n        z ^= t;\n        t = y;\n        y = f[y];\n        f[t] = x;\n    }\n    return x;\n}\n\nint n, m;\nint main()\n{\n    scanf(""%d%d\\n"", &n, &m);\n\n    rep(i,m)\n    {\n        int x,y,z, xx, yy;\n        scanf(""%d%d%d"", &x, &y, &z);\n        z = !z;\n\n        xx = fd(x);\n        yy = fd(y);\n\n        z ^= g[x];\n        z ^= g[y];\n        \n//cerr<<xx<<"" ""<<yy<<endl;\n\n        if (xx==yy && z)\n        {\n            puts(""Impossible"");\n            return 0;\n        }\n        if (xx != yy)\n        {\n            f[xx] = yy;\n            g[xx] = z;\n        }\n/*\n        fab(i,1,n)\n        cerr<<i<<"":""<<f[i]<<"",""<<g[i]<<endl;*/\n\n    }\n    \n    vector<int> s;\n    fab(i,1,n)\n    {\n        fd(i);\n        if (g[i]) s.push_back(i);\n    }\n\n    printf(""%d\\n"", s.size());\n    fec(i,s)\n        printf(""%d%s"", *i, i+1==s.end()?""\\n"":"" "");\n\n    return 0;\n}\n']",,,"['2-sat', 'dfs and similar', 'dsu', 'graphs']",1900,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\E. The Road to Berland is Paved With Good Intentions.json,https://codeforces.com//blog/entry/5404,"This problem can be solved in different ways. It was expected the
+solution that solved the system of modular equations using Gauss
+algorithm. Here is another simple solution. The vertices from the result
+call switched-on. Firstly, note that every vertex should be switched-on
+no more than once. Then, consider every edge of color . We want to make
+its color . So, if we should switch on vertices and or don t switch them
+on simultaneously. If we should switch on or . So, consider some vertex
+and try to switch it on or not. Thus, we can uniquely determine the
+state of every vertex of the same connected component as . If we face
+some collision, we can t get the solution, you should print Impossible.
+The solution can be realized using bfs with complexity .
+","['2-sat', 'dfs and similar', 'dsu', 'graphs']",1900,1900,E. The Road to Berland is Paved With Good Intentions
+https://codeforces.com//contest/1715/problem/D,1513952,,1715D,1715,D. 2+ doors,"The Narrator has an integer array a of length n, but he will only tell
+you the size n and q statements, each of them being three integers i, j,
+x, which means that a_i
+mid a_j = x, where | denotes the bitwise OR operation.Find the
+lexicographically smallest array a that satisfies all the statements.An
+array a is lexicographically smaller than an array b of the same length
+if and only if the following holds: in the first position where a and b
+differ, the array a has a smaller element than the corresponding element
+in b.
+","['#include<bits/stdc++.h>\nusing namespace std;\ntypedef long long ll;\ninline int in(){\n\tint x;\n\tscanf(""%d"",&x);\n\treturn x;\n}\nconst int N=2e5+5;\nint n,q;\nint lst[N],to[N],nxt[N],len[N],ec;\ninline void ae(int x,int y,int z){\n\tto[++ec]=y,nxt[ec]=lst[x],len[ec]=z,lst[x]=ec;\t\n}\nint mark[N];\nint ans[N];\nvoid solve(int k){\n\tfill(mark+1,mark+n+1,-1);\n\tfor(int x=1;x<=n;x++){\n\t\tfor(int i=lst[x];i;i=nxt[i]){\n\t\t\tint y=to[i];\n\t\t\tif((len[i]&1<<k)==0)mark[x]=mark[y]=0;\t\n\t\t}\n\t}\n\tfor(int x=1;x<=n;x++){\n\t\tif(mark[x]==1)continue;\n\t\tbool flag=1;\n\t\tfor(int i=lst[x];i;i=nxt[i]){\n\t\t\tif((len[i]&1<<k)==0)continue;\n\t\t\tint y=to[i];\n\t\t\tif(mark[y]==0)flag=0;\n\t\t}\n\t\tif(!flag)mark[x]=1;\n\t\telse{\n\t\t\tmark[x]=0;\n\t\t\tfor(int i=lst[x];i;i=nxt[i]){\n\t\t\t\tif((len[i]&1<<k)==0)continue;\n\t\t\t\tint y=to[i];\n\t\t\t\tmark[y]=1;\n\t\t\t}\n\t\t}\n\t}\n\tfor(int i=1;i<=n;i++)if(mark[i])ans[i]|=1<<k;\n}\nint main(){\n\tn=in(),q=in();\n\twhile(q--){\n\t\tint x=in(),y=in(),z=in();\n\t\tif(x>y)swap(x,y);\n\t\tae(x,y,z);\t\n\t}\n\tfor(int i=0;i<30;i++)solve(i);\n\tfor(int i=1;i<=n;i++)printf(""%d "",ans[i]);\n\treturn 0;\n}\n']",,,"['2-sat', 'bitmasks', 'graphs', 'greedy']",1900,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\D. 2+ doors.json,https://codeforces.com//blog/entry/104261,"The first observation is that we can solve the task separately bit by
+bit, because of bitwise or operation is ""bit-independent"": bits of one
+particular power donât affect other bits to gen a lexicographically
+minimal solution, we can combine solutions for each bit separately This
+makes it possible for us to create a solution for a boolean array, and
+then run it times for all numbers and statements, considering only -th
+bit in each run.For ease of understanding letâs speak in a language of
+graphs: we have an undirected graph with vertices, on each vertex, there
+is either or , and on each edge, there is a bitwise or of numbers, that
+are written on vertices connected by that edge. We have to recover the
+numbers on the vertices after they were somehow lost, knowing, that
+numbers on the vertices create a lexicographically minimal sequence
+possible.Initially, letâs write on each of the vertices. Then walk
+through them and consider incidental edges. If any of the edges contain
+, we must also write on our current vertex and the neighbor by that
+edge. After zeroing all the required vertices, letâs try to make our
+sequence lexicographically minimal. Walk through the vertices again and
+try to write on each: to check if everything is ok, iterate over the
+incidental edges again. If any of them contains and connects us with a
+vertex with , then we cannot make our vertex . Such solution works in
+time.For a better understanding and more details, we suggest you look
+over the authorsâ solutions.
+","['2-sat', 'bitmasks', 'graphs', 'greedy']",1900,1900,D. 2+ doors
+https://codeforces.com//contest/468/problem/B,13935,,468B,468,B. Two Sets,"Little X has distinct integers: . He wants to divide all of them into
+two sets and . The following two conditions must be satisfied: If number
+belongs to set , then number must also belong to set . If number belongs
+to set , then number must also belong to set . Help Little X divide the
+numbers into two sets or determine that it’s impossible.
+","['//#include <iostream>\n#include <fstream>\n#include <vector>\n#include <set>\n#include <map>\n#include <cstring>\n#include <string>\n#include <cmath>\n#include <cassert>\n#include <ctime>\n#include <algorithm>\n#include <sstream>\n#include <list>\n#include <queue>\n#include <deque>\n#include <stack>\n#include <cstdlib>\n#include <cstdio>\n#include <iterator>\n#include <functional>\n#include <bitset>\n#define mp make_pair\n#define pb push_back\n\n#ifdef LOCAL\n#define eprintf(...) fprintf(stderr,__VA_ARGS__)\n#else\n#define eprintf(...)\n#endif\n\n#define TIMESTAMP(x) eprintf(""[""#x""] Time : %.3lf s.\\n"", clock()*1.0/CLOCKS_PER_SEC)\n#define TIMESTAMPf(x,...) eprintf(""["" x ""] Time : %.3lf s.\\n"", __VA_ARGS__, clock()*1.0/CLOCKS_PER_SEC)\n\n#if ( ( _WIN32 || __WIN32__ ) && __cplusplus < 201103L)\n    #define LLD ""%I64d""\n#else\n    #define LLD ""%lld""\n#endif\n\nusing namespace std;\n\n#define TASKNAME ""B""\n\n#ifdef LOCAL\nstatic struct __timestamper {\n    string what;\n    __timestamper(const char* what) : what(what){};\n    __timestamper(const string& what) : what(what){};\n    ~__timestamper(){\n        TIMESTAMPf(""%s"", what.data());\n    }\n} __TIMESTAMPER(""end"");\n#else \nstruct __timestamper {};\n#endif\n\ntypedef long long ll;\ntypedef long double ld;\n\n\n\nconst int MAXN = 110000;\nint p[MAXN];\nint can[2][MAXN];\n\nint get(int a) {\n    if (a == p[a]) return a;\n    return p[a] = get(p[a]);\n}\n\n\nvoid join(int a, int b) {\n    a = get(a);\n    b = get(b);\n    p[a] = b;\n    can[0][b] &= can[0][a];\n    can[1][b] &= can[1][a];\n}\n\n\nint main(){\n  #ifdef LOCAL\n    assert(freopen(TASKNAME"".in"",""r"",stdin));\n    assert(freopen(TASKNAME"".out"",""w"",stdout));\n  #endif\n    int n, a, b;\n    scanf(""%d%d%d"",&n,&a,&b);\n    vector<pair<int,int>> v(n);\n    for (int i = 0; i < (int)v.size(); i++) \n        scanf(""%d"",&v[i].first), v[i].second = i;\n\n    for (int i = 0; i < n; i++)\n        p[i] = i, can[0][i] = can[1][i] = 1;\n\n    sort(v.begin(), v.end());\n\n    for (int i = 0; i < (int)v.size(); i++) {\n        int x = v[i].first;\n        {\n        int id = lower_bound(v.begin(), v.end(), mp(a - x, -1)) - v.begin();\n        if (id < (int)v.size() && v[id].first == a - x)\n            join(v[i].second, v[id].second);\n        else\n            can[0][get(v[i].second)] = 0;\n        }\n        {\n        int id = lower_bound(v.begin(), v.end(), mp(b - x, -1))  - v.begin();\n        if (id < (int)v.size() && v[id].first == b - x)\n            join(v[i].second, v[id].second);\n        else\n            can[1][get(v[i].second)] = 0;\n        }\n    }\n\n    for (int i = 0; i < n; i++)\n        if (!can[0][i] && !can[1][i] && p[i] == i) {\n            printf(""NO\\n"");\n            return 0;\n        }\n\n    printf(""YES\\n"");\n    for (int i = 0; i < n; i++)\n        printf(""%d%c"", can[1][get(i)], "" \\n""[i==n-1]);\n\n      \n    return 0;\n}']",,,"['2-sat', 'dfs and similar', 'dsu', 'graph matchings', 'greedy']",2000,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\B. Two Sets.json,https://codeforces.com/blog/entry/13896,"Solution 1: If we have number and , they should be in the same set. If ,
+itâs obvious that . The contraposition of it is , that means if , should
+in the set . Same as the number . So we can use Disjoint Set Union to
+merge the number that should be in the same set. If doesnât exist, can
+not be in the set . If doesnât exist, can not be in the set . Then check
+if there are any conflicts among numbers which should be in the same
+set. There are many other solutions to solve this problem based on the
+fact that should be in the same set, like greedy, BFS and 2-SAT. 7894313
+Solution 2: If , itâs easy to find the solution. We regards every number
+as a node. Every number links to number and number . The degree of every
+node is at most . So this graph consists of a lot of chains and cycles,
+and some node may have self loop. We only need to check if the lengths
+of all the chains are even or the chain ends with a self loop. 7894323
+Bonus: Prove there is no cycle in the graph described in the solution 2.
+Divided all the numbers from into two sets that have parameters . Can
+you solved it in ?
+","['2-sat', 'dfs and similar', 'dsu', 'graph matchings', 'greedy']",2000,2000,B. Two Sets
+https://codeforces.com//contest/776/problem/D,95208,,776D,776,D. The Door Problem,"Moriarty has trapped people in distinct rooms in a hotel. Some rooms are
+locked, others are unlocked. But, there is a condition that the people
+in the hotel can only escape when all the doors are unlocked at the same
+time. There are switches. Each switch control doors of some rooms, but
+each door is controlled by switches.You are given the initial
+configuration of the doors. Toggling any switch, that is, turning it ON
+when it is OFF, or turning it OFF when it is ON, toggles the condition
+of the doors that this switch controls. Say, we toggled switch , which
+was connected to room , and which were respectively locked, unlocked and
+unlocked. Then, after toggling the switch, they become unlocked, locked
+and locked.You need to tell Sherlock, if there exists a way to unlock
+all doors at the same time.
+","['#include<cstdio>\n#include<algorithm>\n#include<vector>\nusing namespace std;\nint n, m, w[101000], P[101000][2], PC[101000];\nvector<int>E[201000];\nbool v[201000];\nint SCC[201000], cnt, ord[201000];\nvoid DFS(int a){\n    v[a]=true;\n    int i;\n    for(i=0;i<E[a].size();i++){\n        if(!v[E[a][i]])DFS(E[a][i]);\n    }\n    ord[++cnt] = a;\n}\nvoid DFS2(int a){\n    SCC[a] = cnt;\n    int i;\n    for(i=0;i<E[a].size();i++){\n        if(!SCC[E[a][i]])DFS2(E[a][i]);\n    }\n}\nint main(){\n    int i;\n    scanf(""%d%d"",&n,&m);\n    for(i=1;i<=n;i++){\n        scanf(""%d"",&w[i]);\n    }\n    for(i=1;i<=m;i++){\n        int c, a;\n        scanf(""%d"",&c);\n        while(c--){\n            scanf(""%d"",&a);\n            P[a][PC[a]++] = i;\n        }\n    }\n    for(i=1;i<=n;i++){\n        if(w[i] == 0){\n            E[P[i][0]].push_back(P[i][1] + m);\n            E[P[i][1]].push_back(P[i][0] + m);\n            E[P[i][0] + m].push_back(P[i][1]);\n            E[P[i][1] + m].push_back(P[i][0]);\n        }\n        else{\n            E[P[i][0]].push_back(P[i][1]);\n            E[P[i][1]].push_back(P[i][0]);\n            E[P[i][0] + m].push_back(P[i][1] + m);\n            E[P[i][1] + m].push_back(P[i][0] + m);\n        }\n    }\n    for(i=1;i<=m+m;i++){\n        if(!v[i])DFS(i);\n    }\n    cnt = 0;\n    for(i=m+m;i>=1;i--){\n        if(!SCC[ord[i]]){\n            cnt++;\n            DFS2(ord[i]);\n        }\n    }\n    for(i=1;i<=m;i++){\n        if(SCC[i]==SCC[i+m]){\n            printf(""NO\\n"");\n            return 0;\n        }\n    }\n    printf(""YES\\n"");\n}']",,,"['2-sat', 'dfs and similar', 'dsu', 'graphs']",2000,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1&2\D. The Door Problem.json,https://codeforces.com//blog/entry/50622,"Hint : Try to model the situation as a graph with rooms as edges and
+switches as nodes.Editorial : All rooms are represented as edges. Mark
+the edges as if the room is open else mark the edge as closed. The
+answer will be ""YES"" if you can color the graph in such a manner that
+the edges having value have both nodes under different color (if the
+door is locked then one of the switches should be selected) and the
+edges having have both nodes under same color (if the door is unlocked
+you should either select both switches or neither of them). For checking
+the same start a bfs from switch and toggle it and proceed, if you are
+able to color all of the switches then the answer is ""YES"" else it is
+not possible. See the setterâs solution for implementation details.
+","['2-sat', 'dfs and similar', 'dsu', 'graphs']",2000,2000,D. The Door Problem
+https://codeforces.com//contest/1438/problem/C,793474,,1438C,1438,C. Engineer Artem,"Artem is building a new robot. He has a matrix a consisting of n rows
+and m columns. The cell located on the i-th row from the top and the
+j-th column from the left has a value a_{i,j} written in it. If two
+adjacent cells contain the same value, the robot will break. A matrix is
+called if no two adjacent cells contain the same value, where two cells
+are called adjacent if they share a side. Artem wants to to make a
+good.More formally, find a good matrix b that satisfies the following
+condition For all valid (i,j), either b_{i,j} = a_{i,j} or b_{i,j} =
+a_{i,j}+1. For the constraints of this problem, it can be shown that
+such a matrix b always exists. If there are several such tables, you can
+output any of them. Please note that you do not have to minimize the
+number of increments.
+","['#include <bits/stdc++.h>\n\nusing namespace std;\n\ntypedef long long ll;\n\nint main(){\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n\n    int t;\n    cin >> t;\n\n    while(t--){\n        int n, m;\n        cin >> n >> m;\n\n        static int a[103][103];\n\n        for(int i = 0; i < n; ++i){\n            for(int j = 0; j < m; ++j){\n                cin >> a[i][j];\n                if((a[i][j] + i + j) & 1)\n                    a[i][j]++;\n            }\n        }\n\n        for(int i = 0; i < n; ++i){\n            for(int j = 0; j < m; ++j)\n                cout << a[i][j] << "" "";\n            cout << \'\\n\';\n        }\n    }\n}']",,,"['2-sat', 'chinese remainder theorem', 'constructive algorithms', 'fft', 'flows']",2000,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\C. Engineer Artem.json,https://codeforces.com//blog/entry/84589,"The increment by one operation essentially allows us to change the
+parity of any position. Letâs color the matrix like a chessboard. Since
+every pair of adjacent cells consist of cells with different colors, we
+can make values at all black cells even and values at all white cells
+odd.
+","['2-sat', 'chinese remainder theorem', 'constructive algorithms', 'fft', 'flows']",2000,2000,C. Engineer Artem
+https://codeforces.com//contest/875/problem/C,128560,,875C,875,C. National Property,"You all know that the Library of Bookland is the largest library in the
+world. There are dozens of thousands of books in the library.The
+alphabet of Bookland is so large that its letters are denoted by
+positive integers. Each letter can be small or large, the large version
+of a letter is denoted by . BSCII encoding, which is used everywhere in
+Bookland, is made in that way so that large letters are presented in the
+order of the numbers they are denoted by, and small letters are
+presented in the order of the numbers they are denoted by, but all large
+letters are all small letters. For example, the following conditions
+hold: , , .A word is not greater than if one of the two following
+conditions holds: and , i.e. the first word is the prefix of the second
+word; there is a position , such that and , i.e. at the first position
+where the words differ the first word has a smaller letter than the
+second word has. For example, the word "" "" is before the word "" "" in
+lexicographical order. It is said that sequence of words is in
+lexicographical order if each word is not lexicographically greater than
+the next word in the sequence.Denis has a sequence of words consisting
+of small letters only. He wants to change some letters to large (let’s
+call this process a ) in such a way that the sequence of words is in
+lexicographical order. However, he soon realized that for some reason he
+can’t change a single letter in a single word. He only can choose a
+letter and change all of its occurrences in words to large letters. He
+can perform this operation any number of times with arbitrary letters of
+Bookland’s alphabet.Help Denis to choose which letters he needs to
+capitalize (make large) in order to make the sequence of words
+lexicographically ordered, or determine that it is impossible.Note that
+some words can be .
+","['#include<iostream>\n#include<stdio.h>\n#include<stdlib.h>\n#include<string.h>\n#include<math.h>\n#include<algorithm>\n#include<vector>\nusing namespace std;\nint n,m,f[100010],p;\nvector<int> a[100010],x[100010];\ninline void dfs(int i)\n{\n\tint j;\n\tfor(j=0;j<a[i].size();j++)\n\t  if(f[a[i][j]]==2)\n\t    p=1;\n\t  else if(!f[a[i][j]])\n\t    {\n\t\t f[a[i][j]]=1;\n\t\t dfs(a[i][j]);\n\t\t}\n}\nint main()\n{\n\t//freopen("".in"",""r"",stdin);\n\t//freopen("".out"",""w"",stdout);\n\tint i,j,k;\n\tscanf(""%d%d"",&n,&m);\n\tfor(i=1;i<=n;i++)\n\t  {\n\t   scanf(""%d"",&k);\n\t   while(k--)\n\t     {\n\t\t  scanf(""%d"",&j);\n\t\t  x[i].push_back(j);\n\t\t }\n\t  }\n\tfor(i=1;i<n;i++)\n\t  {\n\t   for(j=0;j<x[i].size() && j<x[i+1].size();j++)\n\t     if(x[i][j]!=x[i+1][j])\n\t       break;\n\t   if(j==x[i].size() || j==x[i+1].size())\n\t     {\n\t      if(x[i].size()>x[i+1].size())\n\t        p=1;\n\t\t }\n\t   else\n\t     if(x[i][j]<x[i+1][j])\n\t       a[x[i+1][j]].push_back(x[i][j]);\n\t     else\n\t       if(f[x[i][j]]==2 || f[x[i+1][j]]==1)\n\t         p=1;\n\t       else\n\t         f[x[i][j]]=1,f[x[i+1][j]]=2;\n\t  }\n\tfor(i=1;i<=m;i++)\n\t  if(f[i]==1)\n\t    dfs(i);\n\tif(p)\n\t  printf(""No\\n"");\n\telse\n\t  {\n\t   printf(""Yes\\n"");\n\t   for(i=1,k=0;i<=m;i++)\n\t     if(f[i]==1)\n\t       k++;\n\t   printf(""%d\\n"",k);\n\t   for(i=1,k=0;i<=m;i++)\n\t     if(f[i]==1)\n\t       printf(""%d "",i);\n\t  }\n\treturn 0;\n}\n']",,,"['2-sat', 'dfs and similar', 'graphs', 'implementation']",2100,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\C. National Property.json,https://codeforces.com//blog/entry/55233,"Let the strings and are not prefixes of each other. Then it is necessary
+that , where k is the first position, where and differ.Consider strings
+and . Let be the first position in which they differ. Then there are two
+cases:If , you capitalize and not capitalize .If , both these letters
+should be capitalized or not capitalizes simultaneously.Letâs make a
+graph in which letters will be vertexes. If , then mark as capitalized,
+otherwise make a directed edge between and . It means that if we
+capitalize , you also should capitalize .Note that our graph is acyclic
+because the edges are directed from big letters to small letters. Using
+dfs we capitalize all the letters, that are reachable from the
+capitalized letters and check the answer. If the answer is wrong, there
+is no answer.
+","['2-sat', 'dfs and similar', 'graphs', 'implementation']",2100,2100,C. National Property
+https://codeforces.com//contest/1971/problem/H,2639207,,1971H,1971,H. ±1,"Bob has a grid with 3 rows and n columns, each of which contains either
+a_i or -a_i for some integer 1
+leq i
+leq n. For example, one possible grid for n=4 is shown below:
+begin{bmatrix} a_1 & -a_2 & -a_3 & -a_2
+-a_4 & a_4 & -a_1 & -a_3
+a_1 & a_2 & -a_2 & a_4
+end{bmatrix}Alice and Bob play a game as follows: Bob shows Alice his
+grid. Alice gives Bob an array a_1, a_2,
+dots, a_n of her choosing, . Bob substitutes these values into his grid
+to make a grid of -1s and 1s. Bob the elements of each column in
+non-decreasing order. Alice wins if all the elements in the middle row
+are 1; otherwise, Bob wins. For example, suppose Alice gives Bob the
+array [1, -1, -1, 1] for the grid above. Then the following will happen
+(colors are added for clarity):
+begin{bmatrix}
+color{red}{a_1} &
+color{green}{-a_2} &
+color{blue}{-a_3} &
+color{green}{-a_2}
+-a_4 & a_4 &
+color{red}{-a_1} &
+color{blue}{-a_3}
+color{red}{a_1} &
+color{green}{a_2} &
+color{green}{-a_2} & a_4
+end{bmatrix}
+xrightarrow{[
+color{red}{1},
+color{green}{-1},
+color{blue}{-1},1]}
+begin{bmatrix}
+color{red}{1} &
+color{green}{1} &
+color{blue}{1} &
+color{green}{1}
+-1 & 1 &
+color{red}{-1} &
+color{blue}{1}
+color{red}{1} &
+color{green}{-1} &
+color{green}{1} & 1
+end{bmatrix}
+xrightarrow{
+text{sort each column}}
+begin{bmatrix} -1 & -1 & -1 & 1
+mathbf{1} &
+mathbf{1} &
+mathbf{1} &
+mathbf{1}
+1 & 1 & 1 & 1
+end{bmatrix}
+,. Since the middle row is all 1, Alice wins.Given Bob’s grid, determine
+whether or not Alice can choose the array a to win the game.
+","['#include <iostream>#include <set>#include <map>#include <vector>#include <algorithm>#include <cmath>using namespace std;typedef long long ll;const int N = 5e2 + 10;int a[N][5];bool used[2 * N];int comp[2 * N];bool zero[2 * N];int cmp = 0;vector <vector<int>> G, T;vector <int> order;vector <vector<int>> scc;void dfs1(int v) {\tused[v] = true;\tfor (auto it : G[v]) {\t\tif (!used[it]) {\t\t\tdfs1(it);\t\t}\t}\torder.push_back(v);}void dfs2(int v) {\tcomp[v] = cmp;\tfor (auto it : T[v]) {\t\tif (!comp[it]) dfs2(it);\t}}void solve() {\tcmp = 0;\tint n;\tcin >> n;\tfor (int j = 1; j <= 3; j++) {\t\tfor (int i = 1; i <= n; i++) {\t\t\tcin >> a[i][j];\t\t\tif (a[i][j] > 0) {\t\t\t\ta[i][j]--;\t\t\t}\t\t\telse {\t\t\t\ta[i][j] = n - a[i][j] - 1;\t\t\t}\t\t}\t}\tG.clear();\tT.clear();\torder.clear();\tG.resize(2 * n);\tT.resize(2 * n);\tfor (int i = 1; i <= n; i++) {\t\tG[(a[i][1] + n) % (2 * n)].push_back(a[i][2]);\t\tG[(a[i][1] + n) % (2 * n)].push_back(a[i][3]);\t\tG[(a[i][2] + n) % (2 * n)].push_back(a[i][1]);\t\tG[(a[i][2] + n) % (2 * n)].push_back(a[i][3]);\t\tG[(a[i][3] + n) % (2 * n)].push_back(a[i][1]);\t\tG[(a[i][3] + n) % (2 * n)].push_back(a[i][2]);\t\tT[a[i][1]].push_back((a[i][2] + n) % (2 * n));\t\tT[a[i][1]].push_back((a[i][3] + n) % (2 * n));\t\tT[a[i][2]].push_back((a[i][1] + n) % (2 * n));\t\tT[a[i][2]].push_back((a[i][3] + n) % (2 * n));\t\tT[a[i][3]].push_back((a[i][1] + n) % (2 * n));\t\tT[a[i][3]].push_back((a[i][2] + n) % (2 * n));\t}\tfor (int i = 0; i < 2 * n; i++) {\t\tused[i] = false;\t\tcomp[i] = 0;\t}\tfor (int i = 0; i < 2 * n; i++) {\t\tif (!used[i]) {\t\t\tdfs1(i);\t\t}\t}\treverse(order.begin(), order.end());\tfor (int i = 0; i < (int)order.size(); i++) {\t\tif (!comp[order[i]]) {\t\t\tcmp++;\t\t\tdfs2(order[i]);\t\t}\t}\tfor (int i = 0; i < n; i++) {\t\tif (comp[i] == comp[i + n]) {\t\t\tcout << ""NO\\n"";\t\t\treturn;\t\t}\t}\tcout << ""YES\\n"";}int main() {\tint t = 1;\tcin >> t;\twhile (t--) {\t\tsolve();\t} }']",,,"['2-sat', 'dfs and similar', 'graphs']",2100,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV4\H. ±1.json,https://codeforces.com//blog/entry/129364,"The problem statement is somewhat reminiscent of SAT. Indeed, treating
+as true and as false, we have clauses of length , and we need at least
+of the variables to be true.We can reduce this to 2-SAT with the
+following observation: at least of are true at least one of is true, at
+least one of is true, and at least one of is true. That is, for each
+column of the grid, we make three 2-SAT clauses. Then we just run 2-SAT
+on these clauses, and output if there is a solution. The time complexity
+is per test case.It might be time-consuming to code 2-SAT during the
+contest, so we recommend using some standard library (for example, our
+solution uses AtCoder library).
+","['2-sat', 'dfs and similar', 'graphs']",2100,2100,H. ±1
+https://codeforces.com//contest/1635/problem/E,1304251,,1635E,1635,E. Cars,"There are n cars on a coordinate axis OX. Each car is located at an
+integer point initially and no two cars are located at the same point.
+Also, each car is oriented either left or right, and they can move at
+any constant positive speed in that direction at any moment.More
+formally, we can describe the i-th car with a letter and an integer: its
+orientation ori_i and its location x_i. If ori_i = L, then x_i is
+decreasing at a constant rate with respect to time. Similarly, if ori_i
+= R, then x_i is increasing at a constant rate with respect to time. We
+call two cars if they never end up in the same point regardless of their
+speed. In other words, they won’t share the same coordinate at any
+moment.We call two cars if they always end up in the same point
+regardless of their speed. In other words, they must share the same
+coordinate at some moment.Unfortunately, we lost all information about
+our cars, but we do remember m relationships. There are two types of
+relationships:1 i j i-th car and j-th car are .2 i j i-th car and j-th
+car are .Restore the orientations and the locations of the cars
+satisfying the relationships, or report that it is impossible. If there
+are multiple solutions, you can output any.Note that if two cars share
+the same coordinate, they will intersect, but at the same moment they
+will continue their movement in their directions.
+","['// Problem: E. Cars \n// Contest: Codeforces Round #772 (Div. 2)\n// URL: https://codeforces.com/contest/1635/problem/E\n// Memory Limit: 512 MB\n// Time Limit: 2000 ms\n// \n// Powered by CP Editor (https://cpeditor.org)\n\n//And in that light,I find deliverance.\n#include<bits/stdc++.h>\n// #pragma GCC optimize(""Ofast"")\n// #pragma GCC optimize(""unroll-loops"")\n// #pragma GCC target(""sse,sse2,sse3,ssse3,sse4,popcnt,abm,mmx,avx,avx2,tune=native"")\nusing namespace std;\ninline int read(){\n   int s=0,w=1;\n   char ch=getchar();\n   while(ch<\'0\'||ch>\'9\'){if(ch==\'-\')w=-1;ch=getchar();}\n   while(ch>=\'0\'&&ch<=\'9\') s=s*10+ch-\'0\',ch=getchar();\n   return s*w;\n}\nint op[200003],x[200003],y[200003];\nvector<int> e[200003],ee[200003];\nint col[200003];\nint ans[200003],deg[200003];\nvoid dfs(int x)\n{\n\tfor(int y:e[x]) if(y!=x) \n\t{\n\t\tif(col[y]==-1) col[y]=col[x]^1,dfs(y);\n\t\telse if(col[x]==col[y]) puts(""NO""),exit(0);\n\t}\n}\nsigned main()\n{\n\tmemset(col,-1,sizeof(col));\n\tint n=read(),m=read();\n\tfor(int i=1; i<=m; ++i) op[i]=read(),x[i]=read(),y[i]=read(),\n\te[x[i]].push_back(y[i]),e[y[i]].push_back(x[i]);\n\tfor(int i=1; i<=n; ++i) if(col[i]==-1) col[i]=0,dfs(i);\n\tqueue<int> q;\n\tfor(int i=1; i<=m; ++i)\n\t\tif(op[i]==1)\n\t\t{\n\t\t\tif(col[x[i]])//<-- y[i] x[i] --> \n\t\t\t{\n\t\t\t\t++deg[x[i]],ee[y[i]].push_back(x[i]);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\t++deg[y[i]],ee[x[i]].push_back(y[i]);\n\t\t\t}\n\t\t}\n\t\telse\n\t\t{\n\t\t\tif(col[x[i]])//x[i] --> <-- y[i] \n\t\t\t{\n\t\t\t\t++deg[y[i]],ee[x[i]].push_back(y[i]);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\t++deg[x[i]],ee[y[i]].push_back(x[i]);\n\t\t\t}\n\t\t}\n\tfor(int i=1; i<=n; ++i) if(!deg[i]) q.push(i);\n\tint cnt=0;\n\twhile(!q.empty())\n\t{\n\t\tint x=q.front();\n\t\tans[x]=++cnt;q.pop();\n\t\tfor(int y:ee[x]) if(!--deg[y]) q.push(y);\n\t}\n\tif(cnt!=n) puts(""NO""),exit(0);\n\tputs(""YES"");\n\tfor(int i=1; i<=n; ++i)\n\t{\n\t\tif(col[i]) putchar(\'R\');\n\t\telse putchar(\'L\');\n\t\tprintf("" %d\\n"",ans[i]);\n\t}\n\treturn 0;\n}']",,,"['2-sat', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs', 'greedy', 'sortings']",2200,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\E. Cars .json,https://codeforces.com//blog/entry/100153,"First of all, letâs discuss in what cases will two cars be irrelevant or
+destined.If two cars are in the same direction, they can either share
+the same coordinate at some moment or not, depending on their speed. In
+the picture above, if we set the speed of the blue car to and the red
+car to , they wonât meet each other. But if we set the speed of the blue
+car to and the red car to , they will meet each other.If two cars are
+irrelevant, they must look something like this: If two cars are
+destined, they must look something like this: In conclusion, if there is
+a relationship between car and car , their direction must be different.
+So letâs build a graph: if there is a relationship between car and car ,
+weâll add an undirected edge between vertices . Note that this implies
+any valid set of relations must form a bipartite graph.After that, letâs
+run dfs or bfs to make a bipartite coloring. If the graph isnât
+bipartite, the answer is obviously """". Otherwise we can get information
+about the carsâ direction.The next part is how to know where the cars
+are located. If car and car have a relationship and the orientation of
+the car is left, we can know the following restriction:1. if two cars
+are irrelevant, must be held.2. if two cars are destined, must be
+held.Letâs build another graph. for every restriction , add a directed
+edge from to . After that, if the graph has one or more cycles, the
+answer is obviously """". Otherwise, we can do topological sort and the
+ordering is one possible solution of in decreasing order.Total
+Complexity: .
+","['2-sat', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs', 'greedy', 'sortings']",2200,2200,E. Cars
+https://codeforces.com//contest/27/problem/D,127,,27D,27,D. Ring Road 2,"It is well known that Berland has cities, which form the Silver ring
+cities and () are connected by a road, as well as the cities and . The
+goverment have decided to build new roads. The list of the roads to
+build was prepared. Each road will connect two cities. Each road should
+be a curve which lies inside or outside the ring. New roads will have no
+common points with the ring (except the endpoints of the road).Now the
+designers of the constructing plan wonder if it is possible to build the
+roads in such a way that no two roads intersect (note that the roads may
+intersect at their endpoints). If it is possible to do, which roads
+should be inside the ring, and which should be outside?
+","['#include<iostream>\n#include<cstdio>\n#include<cstring>\n#include<cstdlib>\n#include<map>\n#include<vector>\n#include<list>\n#include<set>\n#include<queue>\n#include<cassert>\n#include<sstream>\n#include<string>\n#include<cmath>\n#include<algorithm>\nusing namespace std;\n\n#define LET(x,a) \t__typeof(a) x(a)\n#define IFOR(i,a,b) \tfor(LET(i,a);i!=(b);++i)\n#define EACH(it,v)  \tIFOR(it,v.begin(),v.end())\n#define FOR(i,a,b)  \tfor(int i=(int)(a) ; i < (int)(b);++i)\n#define REP(i,n) \tFOR(i,0,n)\n#define PB\t\tpush_back\n#define MP \t\tmake_pair\n#define EPS\t\t1e-9\n#define INF 2000000000\n\ntypedef vector<int>\tVI;\ntypedef long long\tLL;\ntypedef pair<int,int>\tPI;\n\nint visited[1000];\nint graph[500][500];\nbool valid;\nint n,m;\n\nvoid dfs(int ver,int side){\n\tvisited[ver] = side;\n\tREP(i,m)if(i!=ver && graph[ver][i]){\n\t\tif(visited[i]==-1)dfs(i,1-side);\n\t\telse if(visited[i]!=1-side)valid = false;\n\t}\n\treturn;\n}\n\nint main(){\n\tcin>>n>>m;\n\tint roads[m+1][2];\n\tmemset(graph,0,sizeof(graph));\n\tmemset(visited,-1,sizeof(visited));\n\tREP(i,m){\n\t\tcin>>roads[i][0]>>roads[i][1];\n\t\troads[i][0]--;\n\t\troads[i][1]--;\n\t\tif(roads[i][0] > roads[i][1])swap(roads[i][0],roads[i][1]);\n\t}\n\tREP(i,m)REP(j,m)if(i!=j){\n\t\tif((roads[j][0]>roads[i][0] && roads[j][0]<roads[i][1] && roads[j][1]>roads[i][1])){\n\t\t\tgraph[i][j]=1;\n\t\t\tgraph[j][i]=1;\n\t\t}\n\t}\n\t//check if the graph is bipartite\n\tvalid = true;\n\tREP(i,m)if(visited[i]==-1)dfs(i,0);\t\n\tif(!valid)puts(""Impossible"");\n\telse {\n\t\tREP(i,m){\n\t\t\tif(!visited[i])printf(""o"");\n\t\t\telse printf(""i"");\n\t\t}\n\t\tcout<<endl;\n\t}\n}\n']",,,"['2-sat', 'dfs and similar', 'dsu', 'graphs']",2200,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\D. Ring Road 2.json,https://codeforces.com//blog/entry/653,"Consider all m given roads as segments on numeric axis. Road from town a to town b should correspond to segment [min(a, b), max(a, b)]. For each pair of segments there are three types of positions: both ends of one segment are inside of the other one, both ends of one segment are outside of the other one and only one end of one segment is inside of the other one. In the first two cases positions of corresponding roads(inside circle or outside) are independend. But in the third case this positions must be opposite
+Let's build the graph. Vertexes will correspond to segments/roads and edge between vertexes i and j will mean that positions of this roads should be opposite. Now we have another problem: for given undirected graph, we must paint all vertexes in 2 colours such that for each edge, corresponding vertexes will have different colours. This problem can be solved using DFS algorithm. First, we will paint all vertexes in -1 colour. Let's begin for-loop through vertexes. If loop finds -1-vertex, assing colour 0 to the vertex and run DFS from it. DFS from vertex V should look through all neighbor vertex. If neighbor has colour -1, than assing to that neighbor colour, opposite to the colour of V and run DFS from it. If neighbor already has non-negative colour, we should check whereas this colour is opposite, because if it is not, answer is ""Impossible"". Such DFS will either build the correct answer or prove that it is impossible.","['2-sat', 'dfs and similar', 'dsu', 'graphs']",2200,2200,D. Ring Road 2
+https://codeforces.com//contest/1385/problem/G,675204,,1385G,1385,G. Columns Swaps,"You are given a table a of size 2
+times n (i.e. two rows and n columns) consisting of integers from 1 to
+n.In one move, you can choose some j (1
+le j
+le n) and swap values a_{1, j} and a_{2, j} in it. Each column can be
+chosen .Your task is to find the number of moves required to obtain
+permutations of size n in both first and second rows of the table or
+determine if it is impossible to do that.You have to answer t
+independent test cases.Recall that the permutation of size n is such an
+array of size n that contains from 1 to n exactly once (the order of
+elements doesn’t matter).
+","['#include <bits/stdc++.h>\n\nusing namespace std;\n\ntypedef pair <int, int> pii;\n\n#define x first\n#define y second\n\nconst int N = 300010;\n\nbool oddCyc;\nvector <pii> pos[N];\nbitset <N> vis, _fixed, flip;\nvector <int> g[N], nodes[N], cnt[2];\nint t, n, a[5][N], cur, comp[N], color[N];\n\nvoid go (int u) {\n  comp[u] = cur, nodes[cur].emplace_back(u);\n  for (int v : g[u]) if (!comp[v]) go(v); \n}\n\nvoid dfs (int u, int col = 0) {\n  if (oddCyc) return;\n  vis[u] = 1, color[u] = col;\n  for (int x : nodes[u]) cnt[col].emplace_back(x); \n  for (int v : g[u]) {\n    if (!vis[v]) dfs(v, col ^ 1);\n    else if (color[v] == col) {\n      oddCyc = 1;\n      return;\n    }\n  }\n}\n\nint main() {\n  cin >> t;\n  while (t--) {\n    scanf(""%d"", &n);\n    for (int i = 1; i <= n; ++i) {\n      comp[i] = vis[i] = flip[i] = 0;\n      pos[i].clear(), g[i].clear(), nodes[i].clear(); \n    }\n    for (int i = 1; i <= 2; ++i) {\n      for (int j = 1; j <= n; ++j) {\n        scanf(""%d"", a[i] + j);\n        pos[a[i][j]].emplace_back(i, j);\n      }\n    }\n    bool bad = 0;\n    for (int i = 1; i <= n; ++i) {\n      if (pos[i].size() != 2) {\n        bad = 1;\n        break;\n      }\n    }\n    if (bad) {\n      puts(""-1"");\n      continue;\n    }\n    for (int i = 1; i <= n; ++i) {\n      _fixed[i] = (a[1][i] == a[2][i]);\n    }\n    for (int i = 1; i <= n; ++i) {\n      if (_fixed[i]) continue;\n      int x = a[1][i], y = a[2][i];\n      {\n        if (pos[x][0] == pii(1, i)) {\n          swap(pos[x][0], pos[x][1]);\n        }\n        if (pos[x][0].x != 1) {\n          int j = pos[x][0].y;\n          g[i].emplace_back(j);\n        }\n      } {\n        if (pos[y][0] == pii(2, i)) {\n          swap(pos[y][0], pos[y][1]);\n        }\n        if (pos[y][0].x != 2) {\n          int j = pos[y][0].y;\n          g[i].emplace_back(j);\n        }\n      }\n    }\n    // for (int i = 1; i <= n; ++i) {\n    //   cout << i << "" --> "";\n    //   for (int j : g[i]) cout << j << "" ""; cout << \'\\n\';\n    // }\n    cur = 0;\n    for (int i = 1; i <= n; ++i) {\n      if (_fixed[i] or comp[i]) continue;\n      ++cur, go(i);\n    }\n    for (int i = 1; i <= n; ++i) {\n      g[i].clear();\n    }\n    for (int i = 1; i <= n; ++i) {\n      if (_fixed[i]) continue;\n      int x = a[1][i], y = a[2][i];\n      {\n        if (pos[x][0] == pii(1, i)) {\n          swap(pos[x][0], pos[x][1]);\n        }\n        if (pos[x][0].x == 1) {\n          int j = pos[x][0].y;\n          if (comp[i] == comp[j]) {\n            bad = 1;\n            break;\n          }\n          g[comp[i]].emplace_back(comp[j]);\n        }\n      } {\n        if (pos[y][0] == pii(2, i)) {\n          swap(pos[y][0], pos[y][1]);\n        }\n        if (pos[y][0].x == 2) {\n          int j = pos[y][0].y;\n          if (comp[i] == comp[j]) {\n            bad = 1;\n            break;\n          }\n          g[comp[i]].emplace_back(comp[j]);\n        }\n      }\n    }\n    if (bad) {\n      puts(""-1"");\n      continue;\n    }\n    oddCyc = 0;\n    int tot = 0;\n    for (int i = 1; i <= cur; ++i) {\n      if (vis[i]) continue;\n      cnt[0].clear(), cnt[1].clear(), dfs(i);\n      if (oddCyc) break;\n      if (cnt[0].size() < cnt[1].size()) {\n        for (int x : cnt[0]) ++tot, flip[x] = 1;\n      } else {\n        for (int x : cnt[1]) ++tot, flip[x] = 1;\n      }\n    }\n    if (oddCyc) {\n      puts(""-1"");\n      continue;\n    }\n    printf(""%d\\n"", tot);\n    for (int i = 1; i <= n; ++i) {\n      if (flip[i]) printf(""%d "", i);\n    }\n    puts("""");\n  }\n  return 0;\n}\n\n']",,,"['2-sat', 'dfs and similar', 'dsu', 'graphs', 'implementation']",2300,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV3\G. Columns Swaps.json,https://codeforces.com//blog/entry/80257,"Firstly, we can determine that the answer is if some number has not two
+occurrences. Otherwise, the answer exists (and we actually donât need to
+prove it because we can check it later). Letâs find for each number from
+to indices of columns in which it appears and . Consider some number .
+If then letâs just skip it, we canât change anything by swapping values
+in this column. Otherwise, let be the number of row of the number in the
+column and is the number of row of the number in the column . If then
+itâs obvious that at exactly one of these two columns should be swapped.
+The same, if then itâs obvious that we either swap both of them or donât
+swap both of them. Letâs build a graph consisting of vertices, when the
+vertex determines the state of the -th column. If then letâs add edge of
+color between vertices and . Otherwise, letâs add the edge of color
+between these vertices.So, we have the graph consisting of several
+connected components and some strange edges. Letâs color it. If the edge
+has the color then the color of the vertex should be different from the
+color of the vertex . The same, if the edge has the color then the color
+of the vertex should be the same as the color of the vertex . This makes
+sense, because edges with color mean that exactly one of the columns
+connected by this edge should be swapped (and vice versa).So, after we
+colored the graph, we can ensure that conditions for each edge are
+satisfied. If it isnât so, the answer is (but this case canât actually
+appear). Otherwise, we need to decide for each component independently,
+what is the color and the color means for it. The color can mean that
+the column having this color isnât swapped (and the color means that the
+column having this color is swapped in this case) and vice versa. We can
+choose greedily the minimum number of swaps for each component and print
+the answer.Time complexity: .
+","['2-sat', 'dfs and similar', 'dsu', 'graphs', 'implementation']",2300,2300,G. Columns Swaps
+https://codeforces.com//contest/1713/problem/E,1496888,,1713E,1713,E. Cross Swapping,"You are given a square matrix A of size n
+times n whose elements are integers. We will denote the element on the
+intersection of the i-th row and the j-th column as A_{i,j}.You can
+perform operations on the matrix. In each operation, you can choose an
+integer k, then for each index i (1
+leq i
+leq n), swap A_{i, k} with A_{k, i}. Note that cell A_{k, k} remains
+unchanged.For example, for n = 4 and k = 3, this matrix will be
+transformed like this: You can perform this operation any number of
+times. Find the lexicographically smallest matrix^
+dagger you can obtain after performing arbitrary number of
+operations.{}^
+dagger For two matrices A and B of size n
+times n, let a_{(i-1)
+cdot n + j} = A_{i,j} and b_{(i-1)
+cdot n + j} = B_{i,j}. Then, the matrix A is lexicographically smaller
+than the matrix B when there exists an index i (1
+leq i
+leq n^2) such that a_i < b_i and for all indices j such that 1
+leq j < i, a_j = b_j.
+","['#include <bits/stdc++.h>\n// #include <ext/pb_ds/assoc_container.hpp> //gp_hash_table\n\n#define all(a) a.begin(), a.end()\n#define pb push_back\n#define eb emplace_back\n#define sz(a) (int) a.size()\n#define bitcount(a) (int) __builtin_popcount(a)\n#define rep(i, from, to) for (int i = from; i < (to); ++i)\n#define bitat(n, a) ((n>>a)&1)\n\nusing namespace std;\n// using namespace __gnu_pbds;\n\n\ntypedef long long int ll;\ntypedef long double ld;\ntypedef pair<int, int> pii;\ntypedef pair<ll, ll> pll;\ntypedef pair<double, double> pdd;\nusing vi = vector<int>;\nusing vll = vector<ll>;\n\ntemplate <class T> int sgn(T x) { return (x > 0) - (x < 0); }\n\ntemplate <typename T>\nistream& operator>>(istream& stream, vector<T>& v) {\n    for (T& i : v) stream >> i;\n    return stream;\n}\nint caseN;\n\nstruct UF {\n\tvi e;\n\tUF(int n) : e(n, -1) {}\n\tbool sameSet(int a, int b) { return find(a) == find(b); }\n\tint size(int x) { return -e[find(x)]; }\n\tint find(int x) { return e[x] < 0 ? x : e[x] = find(e[x]); }\n\tbool join(int a, int b) {\n\t\ta = find(a), b = find(b);\n\t\tif (a == b) return false;\n\t\tif (e[a] > e[b]) swap(a, b);\n\t\te[a] += e[b]; e[b] = a;\n\t\treturn true;\n\t}\n};\n\n\nbool solve() {\n    int n;\n    cin >> n;\n\n    vector<vi> arr(n, vi(n));\n    cin >> arr;\n\n    UF dsu(2*n);\n\n    for (int i = 0; i < n; i++) {\n        for (int j = i+1; j < n; j++) {\n            if (arr[i][j] < arr[j][i]) {\n                // don\'t swap\n                if (!dsu.sameSet(2*i+1, 2*j)) {\n                    dsu.join(2*i, 2*j);\n                    dsu.join(2*i+1, 2*j+1);\n                }\n                else {\n                    swap(arr[i][j], arr[j][i]);\n                }\n            }\n            else if (arr[j][i] < arr[i][j]) {\n                // do swap\n                if (!dsu.sameSet(2*i, 2*j)) {\n                    dsu.join(2*i+1, 2*j);\n                    dsu.join(2*i, 2*j+1);\n                    swap(arr[i][j], arr[j][i]);\n                }\n            }\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            cout << arr[i][j] << "" "";\n        }\n        cout << ""\\n"";\n    }\n\n    return false;\n}\n\n\nint main() {\n    // freopen(""input.in"", ""r"", stdin);\n    // freopen(""input.out"", ""w"", stdout);\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n    cout.precision(20);\n    cout << fixed;\n    int t; cin >> t; for(int i = 1; i <= t; ++i) solve(); /*\n    for (caseN = 1; solve(); caseN++); /**/\n    cout.flush();\n    return 0;\n}']",,,"['2-sat', 'data structures', 'dsu', 'greedy', 'matrices']",2400,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\E. Cross Swapping.json,https://codeforces.com//blog/entry/105419,"Letâs take a look at what the lexicographically smallest matrix is.
+Letâs call a cell that is in the intersection of row and column of the
+matrix, and the integer written on that cell is . A cell of this matrix
+is called more significant than the another cell if and only if , or and
+. The problem asks us to find the smallest matrix so the best suitable
+way to solve this problem is to traverse through the most to the least
+significant cell of the matrix, then determine if the current cell can
+be minimized or not. Suppose the current cell we are looking at is . If
+then its position will not change after performing the operations. But
+if , there are exactly operations that swap with another cell, that is
+and . Both of these operations swap with the same cell . So the only way
+we can minimize the value of is to try swapping it with (if and ) in
+some way. As a result we have our constructive algorithm. Remind that
+for each operation of the matrix (), there are states: it is being
+performed and not being performed. Suppose we have traversed to the cell
+. If , ignore it. If then we try to make by deciding to swap or not to
+swap the cells. If , try to swap with by making operations and having
+different states. And if then we should keep their positions unchanged
+by making operations and having the same state. Note that if , we do
+nothing. Letâs implement this algorithm using a simple DSU where the
+node represents the operation . We define the value in such a way that,
+suppose is the root of the nodeâs component, if operations and should
+have the same state, or if operations and should have different states.
+Define another function to union nodes and to the same component. Note
+that and are always in the same component and . Thus, for the current
+cell , we want to swap it with by calling , or keep its position
+unchanged by calling . After constructing the graphs, the last thing to
+do is to determine which operations should be performed. One way to do
+so is for each root of the components of the DSU, we perform the
+operation which this root represents for. Then for other nodes just
+check for the node and if it is true, the operation should be performed.
+When we have the list of the operations that need to be performed, we
+can bruteforcely perform each operation from the list one by one and the
+final matrix will be the lexicographically smallest matrix. Time
+complexity: Solution
+","['2-sat', 'data structures', 'dsu', 'greedy', 'matrices']",2400,2400,E. Cross Swapping
+https://codeforces.com//contest/1239/problem/D,445272,,1239D,1239,D. Catowice City,"In the Catowice city next weekend the cat contest will be held. However,
+the jury members and the contestants haven’t been selected yet. There
+are n residents and n cats in the Catowice, and each resident has
+exactly one cat living in his house. The residents and cats are numbered
+with integers from 1 to n, where the i-th cat is living in the house of
+i-th resident.Each Catowice resident is in friendship with several cats,
+including the one living in his house. In order to conduct a contest, at
+least one jury member is needed and at least one cat contestant is
+needed. Of course, every jury member should know none of the
+contestants. For the contest to be successful, it’s also needed that the
+number of jury members plus the number of contestants is equal to
+n.Please help Catowice residents to select the jury and the contestants
+for the upcoming competition, or determine that it’s impossible to do.
+","['#include <bits/stdc++.h>\n#define x first\n#define y second\n\nusing namespace std;\n\ntypedef long long ll;\ntypedef pair<int,int> pii;\ntypedef pair<ll,ll> pll;\nconst ll MOD = 1e9+7;\nconst int INF = 0x3f3f3f3f;\nconst ll LINF = 0x3f3f3f3f3f3f3f3f;\n\nint n, m;\nvector<int> lis[1000100];\nvector<int> ris[1000100];\nint vis[1000100];\nvector<int>ord;\n\nvoid idfs(int here) {\n    vis[here] = 1;\n    for (int &there : lis[here]){\n        if (vis[there]) continue;\n        idfs(there);\n    }\n    ord.push_back(here);\n}\n\nvector<int> scc[1000100];\nvoid rdfs(int here, int sn) {\n    scc[sn].push_back(here);\n    vis[here] = 2;\n    for (int &there : ris[here]) {\n        if (vis[there]==2) continue;\n        rdfs(there,sn);\n    }\n}\n\nint main() {\n    int tt;\n\n    scanf(""%d"",&tt);\n    while(tt--) {\n        scanf(""%d%d"",&n,&m);\n        for (int i=0;i<n;i++) vis[i] = 0;\n        for (int i=0;i<m;i++) {\n            int a, b;\n            scanf(""%d%d"",&a,&b); --a; --b;\n            if (a!=b) {\n                lis[a].push_back(b);\n                ris[b].push_back(a);\n            }\n        }\n        for (int i=0;i<n;i++) {\n            if (vis[i]) continue;\n            idfs(i);\n        }\n        int p = 0;\n        for (int idx=n-1;idx>=0;idx--) {\n            int i = ord[idx];\n            if (vis[i]==2) continue;\n            rdfs(i,p);\n            p++;\n        }\n        if (p==1) {\n            puts(""No"");\n        }\n        else {\n            puts(""Yes"");\n            printf(""%d %d\\n"",scc[p-1].size(),n-(int)scc[p-1].size());\n            for (int &v : scc[p-1]) printf(""%d "",v+1);\n            printf(""\\n"");\n            for (int i=0;i+1<p;i++) {\n                for (int &v :scc[i]) printf(""%d "",v+1);\n            }\n            printf(""\\n"");\n        }\n        for (int i=0;i<n;i++) {\n            lis[i].clear();\n            ris[i].clear();\n            scc[i].clear();\n        }\n        ord.clear();\n    }\n\n\treturn 0;\n}\n']",,,"['2-sat', 'dfs and similar', 'graph matchings', 'graphs']",2400,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\D. Catowice City.json,https://codeforces.com/blog/entry/70720,"You are given bipartite graph and a perfect matching in it. You have to
+find independent set of size which doesnât coincide with either of two
+parts. Suppose such independent set exists, letâs call it . Also, letâs
+call left part of graph as and right part of graph as . Then define , ,
+is set of all nodes which are connected by edges from matching with ,
+similarly for . Itâs easy to see that . Letâs direct all edges in graph.
+Edges from matching will be directed from right to left, and all other
+edges will be directed from left to right. Now edges from matching will
+direct from to and from to . Other edges could direct from to , from to
+and from to . Observe that edges cannot direct from to , cause it
+wouldnât be an independent set otherwise. Itâs easy to see that isnât
+reachable from . So, letâs find all strongly connected components (SCC)
+in this graph. If thereâs only one such component, answer doesnât exist
+due to the fact that any node of isnât reachable from any node of . If
+SCC is only one, any node is reachable from any other node therefore in
+this case either or are empty. If there are at least two SCC, letâs
+choose any source SCC and call it . Consider and define as set of all
+nodes in left part which are not connected by edges from matching with .
+Letâs proof that if some lies in , then pair of in matching also lies in
+. Thatâs obvious since there are no incoming edges in and thereâs edge
+from to . So, none of nodes from will lay in chosen SCC. Thus wonât be
+reachable from and will be an independent set.The only exception is , in
+such case there are two SCC but answer doesnât exist (cause chosen will
+be empty).
+","['2-sat', 'dfs and similar', 'graph matchings', 'graphs']",2400,2400,D. Catowice City
+https://codeforces.com//contest/1844/problem/E,2009575,,1844E,1844,E. Great Grids,"An n
+times m grid of characters is called if it satisfies these three
+conditions: Each character is either ”, ”, or ”. Every 2
+times 2 contiguous subgrid contains all three different letters. Any two
+cells that share a common edge contain different letters. Let (x,y)
+denote the cell in the x-th row from the top and y-th column from the
+left.You want to construct a great grid that satisfies k constraints.
+Each constraint consists of two cells, (x_{i,1},y_{i,1}) and
+(x_{i,2},y_{i,2}), that share exactly one corner. You want your great
+grid to have the same letter in cells (x_{i,1},y_{i,1}) and
+(x_{i,2},y_{i,2}).Determine whether there exists a great grid satisfying
+all the constraints.
+","['#include <iostream>\n#include <algorithm>\n#include<cmath>\n#include<cstring>\n#include<cstdio>\n#include<cstdlib>\n#include<vector>\n#include<iomanip>\n#include<ctime>\n#include<set>\n#include<map>\n#include<queue>\n#include<stack>\n#include<bitset>\n#include<cassert>\n#define sqr(x) ((x)*(x))\n#define fz1(i,n) for ((i)=1;(i)<=(n);(i)++)\n#define fd1(i,n) for ((i)=(n);(i)>=1;(i)--)\n#define fz0g(i,n) for ((i)=0;(i)<=(n);(i)++)\n#define fd0g(i,n) for ((i)=(n);(i)>=0;(i)--)\n#define fz0k(i,n) for ((i)=0;(i)<(n);(i)++)\n#define fd0k(i,n) for ((i)=(((long long)(n))-1);(i)>=0;(i)--)\n#define fz(i,x,y) for ((i)=(x);(i)<=(y);(i)++)\n#define fd(i,y,x) for ((i)=(y);(i)>=(x);(i)--)\n#define fzin fz1(i,n)\n#define fzim fz1(i,m)\n#define fzjn fz1(j,n)\n#define fzjm fz1(j,m)\n#define ff(c,itr) for (__typeof((c).begin()) itr=(c).begin();itr!=(c).end();++itr)\n#define pb push_back\n#define mk make_pair\n#define rdst(st,len){static char ss[len];scanf("" %s"",ss);(st)=ss;}\n#define spln(i,n) (i==n?\'\\n\':\' \')\n#define fac_init(n){fac[0]=fac[1]=inv[1]=fi[0]=fi[1]=1;fz(i,2,n){fac[i]=1ll*fac[i-1]*i%mod;inv[i]=1ll*(mod-mod/i)*inv[mod%i]%mod;fi[i]=1ll*fi[i-1]*inv[i]%mod;}}\nusing namespace std;\ntypedef long long i64;\ntypedef long double f80;\ntypedef unsigned int u32;\ntypedef unsigned long long u64;\n//typedef __int128 i128;\n//typedef unsigned __int128 u128;\n#ifndef ONLINE_JUDGE\n\tFILE *___=freopen(""1.in"",""r"",stdin);\n#endif\ninline void read(int &x)\n{\n\tchar c;int f=1;\n\twhile(!isdigit(c=getchar()))if(c==\'-\')f=-1;\n\tx=(c&15);while(isdigit(c=getchar()))x=(x<<1)+(x<<3)+(c&15);\n\tx*=f;\n}\nint n,m,k,i,j,fa[8005];\nint fnd(int x){if(fa[x]==x)return x;return fa[x]=fnd(fa[x]);}\nvoid merge(int x,int y){fa[fnd(x)]=fnd(y);}\nvoid solve()\n{\n\tread(n);read(m);read(k);fz1(i,n+m+n+m)fa[i]=i;\n\tfz1(i,k){\n\t\tint x1,y1,x2,y2;read(x1);read(y1);read(x2);read(y2);\n\t\tint x=min(x1,x2),y=min(y1,y2);\n\t\tif((x1==x)==(y1==y)){\n\t\t\tmerge(x,y+n);\n\t\t\tmerge(x+n+m,y+n+n+m);\n\t\t}\n\t\telse{\n\t\t\tmerge(x,y+n+n+m);\n\t\t\tmerge(x+n+m,y+n);\n\t\t}\n\t}\n\tfz1(i,n+m)if(fnd(i)==fnd(i+n+m)){\n\t\tputs(""NO"");return;\n\t}\n\tputs(""YES"");\n}\nint main()\n{\n\tint t;read(t);\n\twhile(t--)solve();\n\treturn 0;\n}']",,,"['2-sat', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs']",2400,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1&2\E. Great Grids.json,https://codeforces.com//blog/entry/118128,"We present two approaches.Let the letters â, â, and â correspond to the
+numbers , , and modulo respectively. Consider drawing an arrow between
+any two adjacent cells in a great grid pointing to the right or down,
+and label this arrow with the difference of the two cells modulo .The
+conditions imply that all labels are or , and in each contiguous
+subgrid, the top arrow has the same label as the bottom arrow, and the
+left arrow has the same label as the right arrow. Hence we can associate
+a type to each of rows and columns which is its label. A constraint for
+cells and means that row and column must have different labels, and a
+constraint for cells and means that row and must have the same
+label.These relations form a graph, and the problem reduces to a variant
+of -colourability, which can be checked using DFS or a DSU.In a great
+grid, draw a â or â for each subgrid connecting the equal letters.We can
+observe that these grids have a simple pattern: every two rows are
+either the same or opposite. Furthermore, any such pattern corresponds
+to a great grid (this can be proven with the idea in approach 1). We can
+associate a type to each row and column, a boolean variable or , such
+that an entry is â or â depending on whether the labels are the same or
+different.The constraints correspond to entries needing to be â or â,
+forming a graph of pairs of labels that must be the same or different.
+Thus the problem reduces to a variant of -colourability, which can be
+checked using DFS or a DSU.The intended time complexity is , although
+slower implementations with complexities like or can also pass.
+","['2-sat', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs']",2400,2400,E. Great Grids
+https://codeforces.com//contest/1946/problem/F,2546666,,1946F,1946,F. Nobody is needed,"Oleg received a permutation a of length n as a birthday present.Oleg’s
+friend Nechipor asks Oleg q questions, each question is characterized by
+two numbers l and r, in response to the question Oleg must say the
+number of sets of indices (t_1, t_2,
+ldots, t_k) of any length k
+ge 1 such that: l
+le t_i
+le r for each i from 1 to k. t_i < t_{i+1} for each i from 1 to k-1.
+a_{t_{i+1}} is divisible by a_{t_i} for each i from 1 to k-1. Help Oleg
+and answer all of Nechipor’s questions.
+","['#include<bits/stdc++.h>\nusing namespace std;\n#define ll long long\n#define MP make_pair\nmt19937 rnd(time(0));\nconst int MAXN=1e6+5;\nint n,m;\nint p[MAXN],q[MAXN],d[MAXN];\nvector<int> di[MAXN];\nvector<pair<int,int> > vec[MAXN];\nll ans[MAXN];\nstruct BIT{\nll a[MAXN];\nvoid init(){for(int i=1;i<=n;i++)a[i]=0;}\nll ask(int x){ll s=0;while(x){s+=a[x];x-=(x&-x);}return s;}\nvoid add(int x,int v){while(x<=n){a[x]+=v;x+=(x&-x);}return;}\n}T;\nvoid solve(){\n\tcin>>n>>m;\n\tfor(int i=1;i<=n;i++) cin>>p[i],q[p[i]]=i;\n\tT.init();\n\tfor(int i=1;i<=n;i++) vec[i].clear();\n\tfor(int i=1;i<=m;i++){\n\t\tint l,r;cin>>l>>r;\n\t\tvec[r].push_back(MP(l,i));\n\t}\n\tfor(int i=1;i<=n;i++){\n\t\tpriority_queue<int> Q;\n\t\tQ.push(i);d[i]=1;\n\t\twhile(!Q.empty()){\n\t\t\tint u=Q.top();Q.pop();\n\t\t\tfor(int v:di[p[u]]) if(q[v]<u){\n\t\t\t\tint p=q[v];\n\t\t\t\tif(!d[p]) Q.push(p);\n\t\t\t\td[p]+=d[u];\n\t\t\t}\n\t\t\t// cout<<""Add ""<<u<<\' \'<<d[u]<<endl;\n\t\t\tT.add(u,d[u]);\n\t\t\td[u]=0;\n\t\t}\n\t\tfor(auto it:vec[i]) ans[it.second]=T.ask(n)-T.ask(it.first-1);\n\t}\n\tfor(int i=1;i<=m;i++) cout<<ans[i]<<"" \\n""[i==m];\n}\nint main(){\n\tios::sync_with_stdio(false);\n\t// freopen(""Otomachi_Una.in"",""r"",stdin);\n\t// freopen(""Otomachi_Una.out"",""w"",stdout);\n\tfor(int i=1;i<MAXN;i++) for(int j=i;j<MAXN;j+=i) di[j].push_back(i);\n\tint _;cin>>_;\n\twhile(_--) solve();\n\treturn 0;\n}']",,,"['2-sat', 'data structures', 'dfs and similar', 'dp']",2500,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\F. Nobody is needed.json,https://codeforces.com//blog/entry/127439,"Letâs iterate the left boundary of our queries from to and maintain the
+Fenwick tree , where = the number of sought sets of indices in which ,
+and . Then the answer to the query with the left boundary at will be the
+sum over the interval in our Fenwick tree. Now we just need to learn how
+to update our tree when transitioning from to . Some new sets of indices
+may have been added, starting at . Letâs denote as the position of the
+number in the permutation. Weâll create an auxiliary array . Weâll learn
+to calculate the dynamics the number of sought sets of indices where , .
+The base case will be . Suppose we know the value of . Then we can
+update , if is divisible by and , . We can calculate this dynamics
+straightforwardly, iterating over and is divisible by and is divisible
+by . Notice that this will work in total for for the permutation. Now we
+can iterate over all numbers again that are multiples of , update the
+Fenwick tree, and clear the array to reuse it in the future.
+","['2-sat', 'data structures', 'dfs and similar', 'dp']",2500,2500,F. Nobody is needed
+https://codeforces.com//contest/2022/problem/E1,2947279,,2022E1,2022,E1. Billetes MX  Easy Version,"An integer grid A with p rows and q columns is called if: All elements
+of the grid are integers between 0 and 2^{30}-1, and For any subgrid,
+the XOR of the values at the corners is equal to 0. Formally, for any
+four integers i_1, i_2, j_1, j_2 (1
+le i_1 < i_2
+le p; 1
+le j_1 < j_2
+le q), A_{i_1, j_1}
+oplus A_{i_1, j_2}
+oplus A_{i_2, j_1}
+oplus A_{i_2, j_2} = 0, where
+oplus denotes the bitwise XOR operation. There is a partially filled
+integer grid G with n rows and m columns where only k cells are filled.
+Polycarp wants to know how many ways he can assign integers to the
+unfilled cells so that the grid is beautiful.However, Monocarp thinks
+that this problem is too easy. Therefore, he will perform q updates on
+the grid. In each update, he will choose an unfilled cell and assign an
+integer to it. Note that these updates are . That is, changes made to
+the grid will apply when processing future updates.For each of the q + 1
+states of the grid, the initial state and after each of the q queries,
+determine the number of ways Polycarp can assign integers to the
+unfilled cells so that the grid is beautiful. Since this number can be
+very large, you are only required to output their values modulo 10^9+7.
+","['#line 1 ""library/Template/template.hpp""#include <bits/stdc++.h>using namespace std;\xa0#define rep(i, a, b) for (int i = (int)(a); i < (int)(b); i++)#define rrep(i, a, b) for (int i = (int)(b)-1; i >= (int)(a); i--)#define ALL(v) (v).begin(), (v).end()#define UNIQUE(v) sort(ALL(v)), (v).erase(unique(ALL(v)), (v).end())#define SZ(v) (int)v.size()#define MIN(v) *min_element(ALL(v))#define MAX(v) *max_element(ALL(v))#define LB(v, x) int(lower_bound(ALL(v), (x)) - (v).begin())#define UB(v, x) int(upper_bound(ALL(v), (x)) - (v).begin())\xa0using uint = unsigned int;using ll = long long int;using ull = unsigned long long;using i128 = __int128_t;using u128 = __uint128_t;const int inf = 0x3fffffff;const ll INF = 0x1fffffffffffffff;\xa0template <typename T> inline bool chmax(T &a, T b) {    if (a < b) {        a = b;        return 1;    }    return 0;}template <typename T> inline bool chmin(T &a, T b) {    if (a > b) {        a = b;        return 1;    }    return 0;}template <typename T, typename U> T ceil(T x, U y) {    assert(y != 0);    if (y < 0)        x = -x, y = -y;    return (x > 0 ? (x + y - 1) / y : x / y);}template <typename T, typename U> T floor(T x, U y) {    assert(y != 0);    if (y < 0)        x = -x, y = -y;    return (x > 0 ? x / y : (x - y + 1) / y);}template <typename T> int popcnt(T x) {    return __builtin_popcountll(x);}template <typename T> int topbit(T x) {    return (x == 0 ? -1 : 63 - __builtin_clzll(x));}template <typename T> int lowbit(T x) {    return (x == 0 ? -1 : __builtin_ctzll(x));}\xa0template <class T, class U>ostream &operator<<(ostream &os, const pair<T, U> &p) {    os << ""P("" << p.first << "", "" << p.second << "")"";    return os;}template <typename T> ostream &operator<<(ostream &os, const vector<T> &vec) {    os << ""{"";    for (int i = 0; i < vec.size(); i++) {        os << vec[i] << (i + 1 == vec.size() ? """" : "", "");    }    os << ""}"";    return os;}template <typename T, typename U>ostream &operator<<(ostream &os, const map<T, U> &map_var) {    os << ""{"";    for (auto itr = map_var.begin(); itr != map_var.end(); itr++) {        os << ""("" << itr->first << "", "" << itr->second << "")"";        itr++;        if (itr != map_var.end())            os << "", "";        itr--;    }    os << ""}"";    return os;}template <typename T> ostream &operator<<(ostream &os, const set<T> &set_var) {    os << ""{"";    for (auto itr = set_var.begin(); itr != set_var.end(); itr++) {        os << *itr;        ++itr;        if (itr != set_var.end())            os << "", "";        itr--;    }    os << ""}"";    return os;}#ifdef LOCAL#define show(...) _show(0, #__VA_ARGS__, __VA_ARGS__)#else#define show(...) true#endiftemplate <typename T> void _show(int i, T name) {    cerr << \'\\n\';}template <typename T1, typename T2, typename... T3>void _show(int i, const T1 &a, const T2 &b, const T3 &...c) {    for (; a[i] != \',\' && a[i] != \'\\0\'; i++)        cerr << a[i];    cerr << "":"" << b << "" "";    _show(i + 1, a, c...);}#line 2 ""library/Utility/fastio.hpp""#include <unistd.h>namespace fastio {static constexpr uint32_t SZ = 1 << 17;char ibuf[SZ];char obuf[SZ];char out[100];// pointer of ibuf, obuf\xa0uint32_t pil = 0, pir = 0, por = 0;\xa0struct Pre {    char num[10000][4];    constexpr Pre() : num() {        for (int i = 0; i < 10000; i++) {            int n = i;            for (int j = 3; j >= 0; j--) {                num[i][j] = n % 10 | \'0\';                n /= 10;            }        }    }} constexpr pre;\xa0inline void load() {    memmove(ibuf, ibuf + pil, pir - pil);    pir = pir - pil + fread(ibuf + pir - pil, 1, SZ - pir + pil, stdin);    pil = 0;    if (pir < SZ)        ibuf[pir++] = \'\\n\';}\xa0inline void flush() {    fwrite(obuf, 1, por, stdout);    por = 0;}\xa0void rd(char &c) {    do {        if (pil + 1 > pir)            load();        c = ibuf[pil++];    } while (isspace(c));}\xa0void rd(string &x) {    x.clear();    char c;    do {        if (pil + 1 > pir)            load();        c = ibuf[pil++];    } while (isspace(c));    do {        x += c;        if (pil == pir)            load();        c = ibuf[pil++];    } while (!isspace(c));}\xa0template <typename T> void rd_real(T &x) {    string s;    rd(s);    x = stod(s);}\xa0template <typename T> void rd_integer(T &x) {    if (pil + 100 > pir)        load();    char c;    do        c = ibuf[pil++];    while (c < \'-\');    bool minus = 0;    if constexpr (is_signed<T>::value || is_same_v<T, i128>) {        if (c == \'-\') {            minus = 1, c = ibuf[pil++];        }    }    x = 0;    while (\'0\' <= c) {        x = x * 10 + (c & 15), c = ibuf[pil++];    }    if constexpr (is_signed<T>::value || is_same_v<T, i128>) {        if (minus)            x = -x;    }}\xa0void rd(int &x) {    rd_integer(x);}void rd(ll &x) {    rd_integer(x);}void rd(i128 &x) {    rd_integer(x);}void rd(uint &x) {    rd_integer(x);}void rd(ull &x) {    rd_integer(x);}void rd(u128 &x) {    rd_integer(x);}void rd(double &x) {    rd_real(x);}void rd(long double &x) {    rd_real(x);}\xa0template <class T, class U> void rd(pair<T, U> &p) {    return rd(p.first), rd(p.second);}template <size_t N = 0, typename T> void rd_tuple(T &t) {    if constexpr (N < std::tuple_size<T>::value) {        auto &x = std::get<N>(t);        rd(x);        rd_tuple<N + 1>(t);    }}template <class... T> void rd(tuple<T...> &tpl) {    rd_tuple(tpl);}\xa0template <size_t N = 0, typename T> void rd(array<T, N> &x) {    for (auto &d : x)        rd(d);}template <class T> void rd(vector<T> &x) {    for (auto &d : x)        rd(d);}\xa0void read() {}template <class H, class... T> void read(H &h, T &...t) {    rd(h), read(t...);}\xa0void wt(const char c) {    if (por == SZ)        flush();    obuf[por++] = c;}void wt(const string s) {    for (char c : s)        wt(c);}void wt(const char *s) {    size_t len = strlen(s);    for (size_t i = 0; i < len; i++)        wt(s[i]);}\xa0template <typename T> void wt_integer(T x) {    if (por > SZ - 100)        flush();    if (x < 0) {        obuf[por++] = \'-\', x = -x;    }    int outi;    for (outi = 96; x >= 10000; outi -= 4) {        memcpy(out + outi, pre.num[x % 10000], 4);        x /= 10000;    }    if (x >= 1000) {        memcpy(obuf + por, pre.num[x], 4);        por += 4;    } else if (x >= 100) {        memcpy(obuf + por, pre.num[x] + 1, 3);        por += 3;    } else if (x >= 10) {        int q = (x * 103) >> 10;        obuf[por] = q | \'0\';        obuf[por + 1] = (x - q * 10) | \'0\';        por += 2;    } else        obuf[por++] = x | \'0\';    memcpy(obuf + por, out + outi + 4, 96 - outi);    por += 96 - outi;}\xa0template <typename T> void wt_real(T x) {    ostringstream oss;    oss << fixed << setprecision(15) << double(x);    string s = oss.str();    wt(s);}\xa0void wt(int x) {    wt_integer(x);}void wt(ll x) {    wt_integer(x);}void wt(i128 x) {    wt_integer(x);}void wt(uint x) {    wt_integer(x);}void wt(ull x) {    wt_integer(x);}void wt(u128 x) {    wt_integer(x);}void wt(double x) {    wt_real(x);}void wt(long double x) {    wt_real(x);}\xa0template <class T, class U> void wt(const pair<T, U> val) {    wt(val.first);    wt(\' \');    wt(val.second);}template <size_t N = 0, typename T> void wt_tuple(const T t) {    if constexpr (N < std::tuple_size<T>::value) {        if constexpr (N > 0) {            wt(\' \');        }        const auto x = std::get<N>(t);        wt(x);        wt_tuple<N + 1>(t);    }}template <class... T> void wt(tuple<T...> tpl) {    wt_tuple(tpl);}template <class T, size_t S> void wt(const array<T, S> val) {    auto n = val.size();    for (size_t i = 0; i < n; i++) {        if (i)            wt(\' \');        wt(val[i]);    }}template <class T> void wt(const vector<T> val) {    auto n = val.size();    for (size_t i = 0; i < n; i++) {        if (i)            wt(\' \');        wt(val[i]);    }}\xa0void print() {    wt(\'\\n\');}template <class Head, class... Tail> void print(Head &&head, Tail &&...tail) {    wt(head);    if (sizeof...(Tail))        wt(\' \');    print(forward<Tail>(tail)...);}void __attribute__((destructor)) _d() {    flush();}} // namespace fastio\xa0using fastio::flush;using fastio::print;using fastio::read;\xa0inline void first(bool i = true) {    print(i ? ""first"" : ""second"");}inline void Alice(bool i = true) {    print(i ? ""Alice"" : ""Bob"");}inline void Takahashi(bool i = true) {    print(i ? ""Takahashi"" : ""Aoki"");}inline void yes(bool i = true) {    print(i ? ""yes"" : ""no"");}inline void Yes(bool i = true) {    print(i ? ""Yes"" : ""No"");}inline void No() {    print(""No"");}inline void YES(bool i = true) {    print(i ? ""YES"" : ""NO"");}inline void NO() {    print(""NO"");}inline void Yay(bool i = true) {    print(i ? ""Yay!"" : "":("");}inline void Possible(bool i = true) {    print(i ? ""Possible"" : ""Impossible"");}inline void POSSIBLE(bool i = true) {    print(i ? ""POSSIBLE"" : ""IMPOSSIBLE"");}\xa0/** * @brief Fast IO */#line 3 ""sol.cpp""\xa0#line 2 ""library/Math/modint.hpp""\xa0template <unsigned mod = 1000000007> struct fp {    unsigned v;    static constexpr int get_mod() {        return mod;    }    constexpr unsigned inv() const {        assert(v != 0);        int x = v, y = mod, p = 1, q = 0, t = 0, tmp = 0;        while (y > 0) {            t = x / y;            x -= t * y, p -= t * q;            tmp = x, x = y, y = tmp;            tmp = p, p = q, q = tmp;        }        if (p < 0)            p += mod;        return p;    }    constexpr fp(ll x = 0) : v(x >= 0 ? x % mod : (mod - (-x) % mod) % mod) {}    fp operator-() const {        return fp() - *this;    }    fp pow(ull t) {        fp res = 1, b = *this;        while (t) {            if (t & 1)                res *= b;            b *= b;            t >>= 1;        }        return res;    }    fp &operator+=(const fp &x) {        if ((v += x.v) >= mod)            v -= mod;        return *this;    }    fp &operator-=(const fp &x) {        if ((v += mod - x.v) >= mod)            v -= mod;        return *this;    }    fp &operator*=(const fp &x) {        v = ull(v) * x.v % mod;        return *this;    }    fp &operator/=(const fp &x) {        v = ull(v) * x.inv() % mod;        return *this;    }    fp operator+(const fp &x) const {        return fp(*this) += x;    }    fp operator-(const fp &x) const {        return fp(*this) -= x;    }    fp operator*(const fp &x) const {        return fp(*this) *= x;    }    fp operator/(const fp &x) const {        return fp(*this) /= x;    }    bool operator==(const fp &x) const {        return v == x.v;    }    bool operator!=(const fp &x) const {        return v != x.v;    }    friend istream &operator>>(istream &is, fp &x) {        return is >> x.v;    }    friend ostream &operator<<(ostream &os, const fp &x) {        return os << x.v;    }};\xa0template <unsigned mod> void rd(fp<mod> &x) {    fastio::rd(x.v);}template <unsigned mod> void wt(fp<mod> x) {    fastio::wt(x.v);}\xa0/** * @brief Modint */#line 5 ""sol.cpp""using Fp = fp<>;\xa0void solve(int _rot) {    // write(""Case #""+to_string(_rot)+"": "");    int n, m, k, q;    read(n, m, k, q);\xa0    vector<int> X(k), Y(k), v(k);    rep(i, 0, k) {        read(X[i], Y[i], v[i]);        X[i]--, Y[i]--;    }\xa0    Fp ret = 1;    rep(b, 0, 30) {        using P = pair<int, int>;        vector g(n + m, vector<P>());        rep(i, 0, k) {            g[X[i]].push_back({Y[i] + n, (v[i] >> b & 1)});            g[Y[i] + n].push_back({X[i], (v[i] >> b & 1)});        }        vector<int> col(n + m, -1);        bool ch = 1;        auto dfs = [&](auto &dfs, int v) -> void {            for (auto &[to, c] : g[v]) {                if (col[to] == -1) {                    col[to] = col[v] ^ c;                    dfs(dfs, to);                } else if (col[v] != (col[to] ^ c)) {                    ch = 0;                }            }        };        int cnt = 0;        rep(i, 0, n + m) if (col[i] == -1) {            col[i] = 0;            dfs(dfs, i);            cnt++;        }        if (!ch) {            print(0);            return;        }        show(b, cnt);        ret *= Fp(2).pow(cnt - 1);    }    print(ret);}\xa0int main() {    int t;    read(t);    rep(rot, 0, t) solve(rot + 1);    return 0;}']",,,"['2-sat', 'binary search', 'combinatorics', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs']",2500,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\E1. Billetes MX  Easy Version .json,https://codeforces.com//blog/entry/135095,"ProofConsider doing the operation described in hint 4 for every row and
+every column of a full grid that satisfies the condition; That is, for
+each row, and each column, fix the first element, and change every value
+in that row or column by their xor with the first element. We will be
+left with a grid whose first row and first column are all zeros.But this
+grid also satisfies the condition! So it must hold that , but 3 of this
+values are zero!We can conclude that must also be zero. This shows that
+there must exist two arrays and , such that , for any valid full grid.
+","['2-sat', 'binary search', 'combinatorics', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs']",2500,2500,E1. Billetes MX  Easy Version
+https://codeforces.com//contest/1903/problem/F,2355507,,1903F,1903,F. Babysitting,"Theofanis wants to play video games, however he should also take care of
+his sister. Since Theofanis is a CS major, he found a way to do both. He
+will install some cameras in his house in order to make sure his sister
+is okay.His house is an undirected graph with n nodes and m edges. His
+sister likes to play at the edges of the graph, so he has to install a
+camera to at least one endpoint of every edge of the graph. Theofanis
+wants to find a vertex cover that maximizes the minimum difference
+between indices of the chosen nodes.More formally, let a_1, a_2,
+ldots, a_k be a vertex cover of the graph. Let the minimum difference
+between indices of the chosen nodes be the minimum
+lvert a_i - a_j
+rvert (where i
+neq j) out of the nodes that you chose. . Can you find the maximum
+possible minimum difference between indices of the chosen nodes over all
+vertex covers?
+","[""#include <bits/stdc++.h>\nusing namespace std;\nconst int N = 1 << 20;\n\nstruct SAT {\n  vector <int> g[N << 1], stk;\n  int dep[N << 1], low[N << 1], scc_id[N << 1];\n  int n, _id, _t;\n  bool is[N];\n  SAT() {}\n  void init(int _n) {\n    n = _n, _id = _t = 0;\n    for (int i = 0; i < 2 * n; ++i)\n      g[i].clear(), dep[i] = scc_id[i] = -1;\n    stk.clear();\n  }\n  void add_edge(int x, int y) { g[x].push_back(y); }\n  int rev(int i) { return i < n ? i + n : i - n; }\n  void add_ifthen(int x, int y)\n  { add_clause(rev(x), y); }\n  void add_clause(int x, int y)\n  { add_edge(rev(x), y), add_edge(rev(y), x); }\n  void dfs(int i) {\n    dep[i] = low[i] = _t++, stk.push_back(i);\n    for (int j : g[i]) if (scc_id[j] == -1) {\n      if (dep[j] == -1) dfs(j);\n      low[i] = min(low[i], low[j]);\n    }\n    if (low[i] == dep[i]) {\n      int id = _id++, x;\n      do {\n        x = stk.back(), stk.pop_back(), scc_id[x] = id;\n      } while (x != i);\n    }\n  }\n  bool solve() {\n    // is[i] = true -> i, is[i] = false -> -i\n    for (int i = 0; i < 2 * n; ++i) if (dep[i] == -1)\n      dfs(i);\n    for (int i = 0; i < n; ++i) {\n      if (scc_id[i] == scc_id[i + n]) return false;\n      if (scc_id[i] < scc_id[i + n]) is[i] = true;\n      else is[i] = false;\n    }\n    return true;\n  }\n} sat;\n\nint main() {\n    ios::sync_with_stdio(false), cin.tie(0);\n    int t;\n    cin >> t;\n    while (t--) {\n        int n, m;\n        cin >> n >> m;\n        vector <pair <int, int>> edge(m);\n        for (auto &[u, v] : edge) {\n            cin >> u >> v, --u, --v;\n        }\n        auto add = [&](int l, int r, int id) {\n            for (l += n, r += n; l < r; l >>= 1, r >>= 1) {\n                if (l & 1) {\n                    sat.add_clause(sat.rev(id), sat.rev(l)), l++;\n                }\n                if (r & 1) {\n                    --r, sat.add_clause(sat.rev(id), sat.rev(r));\n                }\n            }\n        };\n        auto ask = [&](int num) {\n            sat.init(2 * n);\n            for (int i = 1; i < n; ++i) {\n                sat.add_ifthen(i << 1, i);\n                sat.add_ifthen(i << 1 | 1, i);\n            }\n            for (auto [u, v] : edge) {\n                sat.add_clause(u + n, v + n);\n            }\n            for (int i = 0; i < n; ++i) {\n                add(max(i - num + 1, 0), i, i + n);\n                add(i + 1, min(i + num, n), i + n);\n            }\n            return sat.solve();\n        };\n        int l = 1, r = n + 1;\n        while (r - l > 1) {\n            (ask(l + r >> 1) ? l : r) = l + r >> 1;\n        }\n        cout << l << '\\n';\n    }\n}""]",,,"['2-sat', 'binary search', 'data structures', 'graphs', 'trees']",2500,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\F. Babysitting.json,https://codeforces.com//blog/entry/122820,"We can solve this problem using 2-sat and binary search the answer. In
+order to have a vertex cover we should have . And if we want to check if
+the answer is greater or equal to we want to have for all pairs such
+that .However, this way we will have too many edges. To fix this problem
+we can create some helping nodes and edges in a similar structure of a
+segment tree.In 2-sat when we connect two nodes there are two
+possibilities for each (taken or not taken). If we have an edge from to
+it means that when holds then definitely also holds. So, we build a
+binary tree in a similar structure to a segment tree so that each node
+is connected to two children creating a binary-directed tree and each
+node corresponds to a range. When we want to have edges from to and we
+just choose the nodes in this binary tree that are needed to make the
+range (they are at most ).So that makes the total time complexity to:
+There is also an solution. Shootout to jeroenodb for pointing it out.The
+idea is similar. We use 2-sat and binary search the answer, however,
+this time we do 2-sat differently. In our graph, we will have the edges
+to have a vertex cover. So we should have . We add those edges and then
+we should also have the edges corresponding to for all pairs such that .
+But we donât need all of them. We can just only go to first to the left
+and first to the right by storing the set of unvisited nodes and doing
+lower bound with dsu.
+","['2-sat', 'binary search', 'data structures', 'graphs', 'trees']",2500,2500,F. Babysitting
+https://codeforces.com//contest/568/problem/C,32825,,568C,568,C. New Language,"Living in Byteland was good enough to begin with, but the good king
+decided to please his subjects and to introduce a national language. He
+gathered the best of wise men, and sent an expedition to faraway
+countries, so that they would find out all about how a language should
+be designed.After some time, the wise men returned from the trip even
+wiser. They locked up for six months in the dining room, after which
+they said to the king: ""there are a lot of different languages, but
+almost all of them have letters that are divided into vowels and
+consonants; in a word, vowels and consonants must be combined
+correctly.""There are very many rules, all of them have exceptions, but
+our language will be deprived of such defects! We propose to introduce a
+set of formal rules of combining vowels and consonants, and include in
+the language all the words that satisfy them.The rules of composing
+words are: The letters are divided into vowels and consonants in some
+certain way; All words have a length of exactly ; There are rules of the
+form (). Each rule is: if the position has a letter of type , then the
+position has a letter of type .You are given some string of length , it
+is not necessarily a correct word of the new language. Among all the
+words of the language that lexicographically not smaller than the string
+, find the minimal one in lexicographic order.
+","['#include <iostream>\n#include <algorithm>\n#include <cmath>\n#include <cstring>\n#include <cstdlib>\n#include <string>\n#include <vector>\n#include <cstdio>\n#include <cassert>\n#include <ctime>\n\nusing namespace std;\n\ntypedef long long ll;\ntypedef long double ld;\n\n#ifdef WIN32\n\t#define LLD ""%I64d""\n#else\n\t#define LLD ""%lld""\n#endif\n\n#define pb push_back\n#define all(x) begin(x), end(x)\n\nconst int maxn = 405;\n\nvector<int> gr[maxn], grr[maxn], gr2[maxn], grr2[maxn];\nbool vis[maxn];\nint c[maxn];\nbool was[maxn][2];\nchar s[maxn], answer[maxn];\nvector<int> order;\n\nchar types[maxn], type1[10], type2[10];\nint t[maxn];\nint L, n, m;\n\nvoid toorder(int cur)\n{\n    if (vis[cur]) return;\n    vis[cur] = true;\n    for (auto x : gr[cur]) toorder(x);\n    for (auto x : gr2[cur]) toorder(x);\n    order.pb(cur);\n}\n\nvoid mark(int cur, int curc)\n{\n    if (vis[cur]) return;\n    vis[cur] = true;\n    c[cur] = curc;\n    for (auto x : grr[cur]) mark(x, curc);\n    for (auto x : grr2[cur]) mark(x, curc);\n}\n\nbool poss()\n{\n//     cout << ""poss "" << endl;\n//     for (int i = 0; i < 2 * n; i++)\n//     {\n//         cout << i << "": "";\n//         for (auto x : gr[i]) cout << x << \' \';\n//         cout << "" and "";\n//         for (auto x : gr2[i]) cout << x << \' \';\n//         cout << endl;\n//     }\n    order.resize(0);\n    for (int i = 0; i < 2 * n; i++) vis[i] = false;\n    for (int i = 0; i < 2 * n; i++) if (!vis[i]) toorder(i);\n    for (int i = 0; i < 2 * n; i++) vis[i] = false;\n    int kcomp = 0;\n    for (int i = (int)order.size() - 1; i >= 0; i--) if (!vis[order[i]])\n    {\n        mark(order[i], kcomp++);\n    }\n    for (int i = 0; i < n; i++) if (c[i] == c[i + n]) return false;\n    return true;\n}\n\nvoid go(int cur, bool follow)\n{\n//     cout << ""go "" << cur << \' \' << follow << endl;\n    if (!poss()) return;\n    if (cur == n)\n    {\n        answer[n] = \'\\0\';\n        printf(""%s\\n"", answer);\n        exit(0);\n    }\n    gr2[cur].clear();\n    gr2[cur + n].clear();\n    int start = 0;\n    if (follow)\n    {\n        int curt = t[s[cur] - \'a\'];\n        gr2[cur + (1 - curt) * n].pb(cur + curt * n);\n        grr2[cur + curt * n].pb(cur + (1 - curt) * n);\n        answer[cur] = s[cur];\n        go(cur + 1, true);\n        gr2[cur + (1 - curt) * n].clear();\n        grr2[cur + curt * n].clear();\n        start = s[cur] - \'a\' + 1;\n    }\n    was[cur][0] = false;\n    was[cur][1] = false;\n    for (int i = start; i < L; i++) if (!was[cur][t[i]])\n    {\n//         cout << cur << "" choose "" << i << endl;\n        answer[cur] = \'a\' + i;\n        int curt = t[i];\n        gr2[cur + (1 - curt) * n].pb(cur + curt * n);\n        grr2[cur + curt * n].pb(cur + (1 - curt) * n);\n        go(cur + 1, false);\n        gr2[cur + (1 - curt) * n].clear();\n        grr2[cur + curt * n].clear();\n        was[cur][t[i]] = true;\n    }\n}\n\nint main()\n{\n    scanf(""%s"", types);\n    L = strlen(types);\n    for (int i = 0; i < L; i++)\n    {\n        if (types[i] == \'V\') t[i] = 0;\n        else t[i] = 1;\n    }\n    scanf(""%d%d"", &n, &m);\n    for (int i = 0; i < m; i++)\n    {\n        int pos1, pos2, t1, t2;\n        scanf(""%d%s%d%s"", &pos1, type1, &pos2, type2);\n        pos1--, pos2--;\n        t1 = (type1[0] == \'V\' ? 0 : 1);\n        t2 = (type2[0] == \'V\' ? 0 : 1);\n        gr[pos1 + n * t1].pb(pos2 + n * t2);\n        grr[pos2 + n * t2].pb(pos1 + n * t1);\n        gr[pos2 + n * (1 - t2)].pb(pos1 + n * (1 - t1));\n        grr[pos1 + n * (1 - t1)].pb(pos2 + n * (1 - t2));\n    }\n    scanf(""%s"", s);\n    go(0, true);\n    cout << -1 << endl;\n\treturn 0;\n}\n']",,,"['2-sat', 'greedy']",2600,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\C. New Language.json,https://codeforces.com//blog/entry/19705,"Suppose we have fixed letters on some positions, how can we check is
+there a way to select letters on other positions to build a word from
+the language? The answer is 2-SAT. Letâs see: for every position there
+is two mutually exclusive options (vowel or consonant) and the rules are
+consequences. Therefore we can do this check in time. Letâs decrease the
+length of the prefix which will be the same as in . Then the next letter
+must be strictly greater but all the next letters can be any. We can
+iterate over all greater letters and then check if we can made this word
+the word from the language (via 2-SAT). Once we have found such
+possibilty we have found the right prefix of the answer. After that we
+can increase the length of the fixed prefix in a similar way. This
+solution works in time. We can divide this by simply try not all the
+letter but only the smallest possible vowel and the smallest possible
+consonant. And you should remember about the case when all the letters
+are vowel (or all the letters are consonant). Complexity
+","['2-sat', 'greedy']",2600,2600,C. New Language
+https://codeforces.com//contest/1503/problem/D,945472,,1503D,1503,D. Flip the Cards,"There is a deck of n cards. The i-th card has a number a_i on the front
+and a number b_i on the back. Every integer between 1 and 2n appears
+exactly once on the cards.A deck is called sorted if the front values
+are in order and the back values are in order. That is, if a_i< a_{i+1}
+and b_i> b_{i+1} for all 1
+le i<n.To flip a card i means swapping the values of a_i and b_i. You
+must flip some subset of cards (possibly, none), then put all the cards
+in any order you like. What is the minimum number of cards you must flip
+in order to sort the deck?
+","[""#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n\tios_base::sync_with_stdio(false), cin.tie(nullptr);\n\tint n;\n\tcin >> n;\n\tvector<vector<int> > a(n, vector<int>(2));\n\tvector<int> sw(n);\n\tfor(int i = 0; i < n; i++){\n\t\tcin >> a[i][0] >> a[i][1];\n\t\tsw[i] = (a[i][0] > a[i][1]);\n\t\tsort(a[i].begin(), a[i].end());\n\t}\n\tvector<int> xord(n);\n\tset<pair<int,int> > xs, ys;\n\tfor(int i = 0; i < n; i++){\n\t\txs.insert({a[i][0], i});\n\t\tys.insert({a[i][1], i});\n\t}\n\tvector<pair<int,int> > used;\n\tint ans = 0;\n\twhile(!xs.empty()){\n\t\tauto [_, i] = *xs.begin();\n\t\tint tot = 0;\n\t\tint nsw = 0;\n\t\txs.erase({a[i][0], i});\n\t\tys.erase({a[i][1], i});\n\t\tused.push_back({a[i][0], a[i][1]});\n\t\ttot++;\n\t\tnsw += sw[i];\n\t\tint ly = a[i][1];\n\t\tint tx = 0;\n\t\twhile(!xs.empty()){\n\t\t\t{\n\t\t\t\tauto [y, j] = *prev(ys.end());\n\t\t\t\tif(y > ly){\n\t\t\t\t\ttx = max(tx, a[j][0]);\n\t\t\t\t\txs.erase({a[j][0], j});\n\t\t\t\t\tys.erase({a[j][1], j});\n\t\t\t\t\ttot++;\n\t\t\t\t\tnsw += (1 ^ sw[j]);\n\t\t\t\t\tused.push_back({a[j][1], a[j][0]});\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t}\n\t\t\t{\n\t\t\t\tauto [x, j] = *xs.begin();\n\t\t\t\tif(x < tx){\n\t\t\t\t\tly = min(ly, a[j][1]);\n\t\t\t\t\txs.erase({a[j][0], j});\n\t\t\t\t\tys.erase({a[j][1], j});\n\t\t\t\t\ttot++;\n\t\t\t\t\tnsw += sw[j];\n\t\t\t\t\tused.push_back({a[j][0], a[j][1]});\n\t\t\t\t\tcontinue;\n\t\t\t\t}\n\t\t\t}\n\t\t\tbreak;\n\t\t}\n\t\tans += min(nsw, tot - nsw);\n\t}\n\tsort(used.begin(), used.end());\n\tfor(int i = 0; i + 1 < n; i++){\n\t\tif(used[i].first < used[i+1].first && used[i].second > used[i+1].second) continue;\n\t\tcout << -1 << '\\n';\n\t\treturn 0;\n\t}\n\tcout << ans << '\\n';\n}""]",,,"['2-sat', 'constructive algorithms', 'data structures', 'greedy', 'sortings', 'two pointers']",2600,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\D. Flip the Cards.json,https://codeforces.com//blog/entry/89319,"Suppose there is a sorted deck where the i
+-th card has ci
+ on the front and di
+ on the back. That is, it looks like this:
+
+c1<c2<?<cnd1>d2>?>dn
+
+The values 1,,n
+ must appear in some prefix of ci
+ and some suffix of di
+. That is, they must all appear on distinct cards. So, if two values between 1
+ and n
+ appear on the same card, we should report there is no solution.
+
+Now, we know that every card in the input has a value in [1,n]
+ and a value in [n+1,2n]
+. Let f(k)
+ denote the number matched with the value k
+. Let's split the cards into two sets. Set A
+ will be the cards that will end with the smaller number on the front, and B
+ is the set of cards ending with the smaller number on the back. In each set, as the smaller numbers increase, the larger numbers decrease. Therefore, it must be possible to decompose [f(1),,f(n)]
+ into two decreasing subsequences, or there is no solution.
+
+To decompose an array into two decreasing subsequences, there is a standard greedy approach. Also, note that any decomposition of [f(1),,f(n)]
+ into two decreasing sequences corresponds to a solution. In fact, we can put all the cards of one subsequence in A
+ and the rest in B
+, and it will create a sorted deck.
+
+But how can we find the decomposition that corresponds to the minimum number of card flips? For every index i
+ such that minj?if(j)>maxj>if(j)
+, let's add a divider between i
+ and i+1
+. This splits the array [f(1),,f(n)]
+ into several segments. We can independently choose how to decompose each segment into two subsequences, and combining them is guaranteed to be a valid decomposition for the entire array. Also, there is a unique way to decompose each segment: the only choice is in which one we call the first subsequence. And so, we can independently choose for each segment the choice that requires the smallest number of flips.
+
+Complexity is O(n)
+.","['2-sat', 'constructive algorithms', 'data structures', 'greedy', 'sortings', 'two pointers']",2600,2600,D. Flip the Cards
+https://codeforces.com//contest/1657/problem/F,1339156,,1657F,1657,F. Words on Tree,"You are given a tree consisting of n vertices, and q triples (x_i, y_i,
+s_i), where x_i and y_i are integers from 1 to n, and s_i is a string
+.You want to write a lowercase Latin letter on each vertex in such a way
+that, for each of q given triples, at least one of the following
+conditions holds: if you write out the letters on the vertices on the
+simple path from x_i to y_i in the order they appear on this path, you
+get the string s_i; if you write out the letters on the vertices on the
+simple path from y_i to x_i in the order they appear on this path, you
+get the string s_i. Find any possible way to write a letter on each
+vertex to meet these constraints, or report that it is impossible.
+","['#include <iostream>\n#include <cstdio>\n#include <cstdlib>\n#include <algorithm>\n#include <cmath>\n#include <vector>\n#include <set>\n#include <map>\n#include <unordered_set>\n#include <unordered_map>\n#include <queue>\n#include <ctime>\n#include <cassert>\n#include <complex>\n#include <string>\n#include <cstring>\n#include <chrono>\n#include <random>\n#include <bitset>\n#include <array>\nusing namespace std;\n\n#ifdef LOCAL\n\t#define eprintf(...) {fprintf(stderr, __VA_ARGS__);fflush(stderr);}\n#else\n\t#define eprintf(...) 42\n#endif\n\nusing ll = long long;\nusing ld = long double;\nusing uint = unsigned int;\nusing ull = unsigned long long;\ntemplate<typename T>\nusing pair2 = pair<T, T>;\nusing pii = pair<int, int>;\nusing pli = pair<ll, int>;\nusing pll = pair<ll, ll>;\nmt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());\nll myRand(ll B) {\n\treturn (ull)rng() % B;\n}\n\n#define pb push_back\n#define mp make_pair\n#define all(x) (x).begin(),(x).end()\n#define fi first\n#define se second\n\nclock_t startTime;\ndouble getCurrentTime() {\n\treturn (double)(clock() - startTime) / CLOCKS_PER_SEC;\n}\n\nconst int N = 400400;\nint n, m;\nvector<int> T[N];\nvector<pii> g[N];\nint h[N], par[N];\nvector<int> path[N];\nstring str[N];\nint sz[N];\nchar cc[N][2];\nvector<int> a[N][2];\nint col[N];\nstring ans;\n\nvoid Fail() {\n\tcout << ""NO\\n"";\n\texit(0);\n}\n\nvoid dfsTree(int v, int p) {\n\tpar[v] = p;\n\tfor (int u : T[v]) if (u != p) {\n\t\th[u] = h[v] + 1;\n\t\tdfsTree(u, v);\n\t}\n}\nvector<int> getPath(int v, int u) {\n\tvector<int> p1, p2;\n\twhile(v != u) {\n\t\tif (h[v] > h[u]) {\n\t\t\tp1.push_back(v);\n\t\t\tv = par[v];\n\t\t} else {\n\t\t\tp2.push_back(u);\n\t\t\tu = par[u];\n\t\t}\n\t}\n\tp1.push_back(v);\n\treverse(all(p2));\n\tfor (int x : p2) p1.push_back(x);\n\treturn p1;\n}\n\nvoid myBan(int v) {\n\tint c = 0;\n\tif (v < 0) {\n\t\tc = 1;\n\t\tv = -v;\n\t}\n\tif (col[v] == -1) col[v] = c ^ 1;\n\tif (col[v] == c) Fail();\n}\nvoid addEdge(int v, int u) {\n\tint c = 0;\n\tif (v < 0) {\n\t\tv = -v;\n\t\tc ^= 1;\n\t}\n\tif (u < 0) {\n\t\tu = -u;\n\t\tc ^= 1;\n\t}\n\tg[v].push_back(mp(u, c));\n\tg[u].push_back(mp(v, c));\n}\nvoid dfsCol(int v) {\n\tfor (pii e : g[v]) {\n\t\tint u = e.first;\n\t\tint c = col[v] ^ e.second;\n\t\tif (col[u] == -1) {\n\t\t\tcol[u] = c;\n\t\t\tdfsCol(u);\n\t\t} else {\n\t\t\tif (col[u] != c) Fail();\n\t\t}\n\t}\n}\n\nint main()\n{\n\tstartTime = clock();\n//\tfreopen(""input.txt"", ""r"", stdin);\n//\tfreopen(""output.txt"", ""w"", stdout);\n\n\tios_base::sync_with_stdio(false);\n\tcin.tie(0);\n\n\tcin >> n >> m;\n\tfor (int i = 1; i < n; i++) {\n\t\tint v, u;\n\t\tcin >> v >> u;\n\t\tT[v].push_back(u);\n\t\tT[u].push_back(v);\n\t}\n\tdfsTree(1, 0);\n\tfor (int i = 1; i <= m; i++)\n\t\tcol[i] = -1;\n\tfor (int i = 1; i <= m; i++) {\n\t\tint v, u;\n\t\tcin >> v >> u;\n\t\tpath[i] = getPath(v, u);\n\t\tcin >> str[i];\n\t\tassert((int)path[i].size() == (int)str[i].size());\n\t\tfor (int j = 0; j < (int)path[i].size(); j++) {\n\t\t\tv = path[i][j];\n\t\t\tchar c1 = str[i][j], c2 = str[i][(int)path[i].size() - 1 - j];\n\t\t\tif (c1 == c2) {\n\t\t\t\tif (sz[v] == 0) {\n\t\t\t\t\tsz[v] = 1;\n\t\t\t\t\tcc[v][0] = c1;\n\t\t\t\t} else {\n\t\t\t\t\tint pos = 0;\n\t\t\t\t\twhile(cc[v][pos] != c1 && pos < sz[v]) pos++;\n\t\t\t\t\tif (pos == sz[v]) Fail();\n\t\t\t\t\tfor (int p = 0; p < sz[v]; p++) if (p != pos)\n\t\t\t\t\t\tfor (int x : a[v][p])\n\t\t\t\t\t\t\tmyBan(x);\n\t\t\t\t\tcc[v][0] = cc[v][pos];\n\t\t\t\t\ta[v][0] = a[v][pos];\n\t\t\t\t\tsz[v] = 1;\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tif (sz[v] == 0) {\n\t\t\t\t\tsz[v] = 2;\n\t\t\t\t\tcc[v][0] = c1;\n\t\t\t\t\ta[v][0].push_back(i);\n\t\t\t\t\tcc[v][1] = c2;\n\t\t\t\t\ta[v][1].push_back(-i);\n\t\t\t\t} else {\n\t\t\t\t\tbool ok1 = false;\n\t\t\t\t\tbool ok2 = false;\n\t\t\t\t\tint pos = 0;\n\t\t\t\t\twhile(pos < sz[v]) {\n\t\t\t\t\t\tif (cc[v][pos] == c1) {\n\t\t\t\t\t\t\ta[v][pos].push_back(i);\n\t\t\t\t\t\t\tok1 = true;\n\t\t\t\t\t\t\tpos++;\n\t\t\t\t\t\t} else if (cc[v][pos] == c2) {\n\t\t\t\t\t\t\ta[v][pos].push_back(-i);\n\t\t\t\t\t\t\tok2 = true;\n\t\t\t\t\t\t\tpos++;\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tfor (int x : a[v][pos])\n\t\t\t\t\t\t\t\tmyBan(x);\n\t\t\t\t\t\t\tfor (int p = pos + 1; p < sz[v]; p++) {\n\t\t\t\t\t\t\t\tcc[v][p - 1] = cc[v][p];\n\t\t\t\t\t\t\t\ta[v][p - 1] = a[v][p];\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tsz[v]--;\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif (!ok1) myBan(i);\n\t\t\t\t\tif (!ok2) myBan(-i);\n\t\t\t\t\tassert(sz[v] > 0);\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tfor (int v = 1; v <= n; v++)\n\t\tfor (int p = 0; p < sz[v]; p++) if (!a[v][p].empty()) {\n\t\t\tint x = a[v][p][0];\n\t\t\tfor (int y : a[v][p])\n\t\t\t\taddEdge(x, y);\n\t\t}\n\tfor (int v = 1; v <= m; v++) if (col[v] != -1)\n\t\tdfsCol(v);\n\tfor (int v = 1; v <= m; v++) if (col[v] == -1) {\n\t\tcol[v] = 0;\n\t\tdfsCol(v);\n\t}\n\tans.resize(n);\n\tfor (int i = 0; i < n; i++)\n\t\tans[i] = \'a\';\n\tfor (int v = 1; v <= m; v++) {\n\t\tif (col[v] == 1) {\n\t\t\treverse(all(path[v]));\n\t\t}\n\t\tfor (int i = 0; i < (int)path[v].size(); i++)\n\t\t\tans[path[v][i] - 1] = str[v][i];\n\t}\n\tcout << ""YES\\n"" << ans << ""\\n"";\n\n\treturn 0;\n}\n']",,,"['2-sat', 'dfs and similar', 'dsu', 'graphs', 'trees']",2600,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\EDUCATIONAL\F. Words on Tree.json,https://codeforces.com//blog/entry/101161,"Letâs design a naive solution first. For each of the given triples, we
+have two options: either write the string on the tree in the order from
+to , or in reverse order. Some options conflict with each other. So, we
+can treat this problem as an instance of 2-SAT: create a variable for
+each of the given strings, which is true if the string is not reversed,
+and false if it is reversed; find all conflicting pairs of options and
+then run the usual algorithm for solving 2-SAT.Unfortunately, the number
+of conflicting pairs can be up to , so we need to improve this solution.
+Letâs introduce a variable for each vertex of the tree which will define
+the character we write on it. At first, it looks like we canât use these
+variables in 2-SAT, since the number of possible characters is , not .
+But if a vertex is covered by at least one path in a triple, then there
+are only two possible characters we can write in this vertex: either the
+character which will land on this position if we write the string from
+to , or the character on the opposite position in the string . And,
+obviously, if a vertex is not covered by any triple, we can write any
+character on it.Okay, now for each vertex , we have two options for a
+character: and . Let the variable be true if we write on vertex , and
+false if we write . Also, for each triple , letâs introduce a variable
+which is true if the string is written from to , and false if it is
+written in reversed order. If the vertex is the -th one on the path from
+to , then we should add the following constraints in our 2-SAT: if , we
+need a constraint ""NOT OR NOT ""; if , we need a constraint "" OR NOT "";
+if , we need a constraint ""NOT OR ""; if , we need a constraint "" OR "".
+Thus, we add at most constraints in our 2-SAT. The only thing we havenât
+discussed is how to actually restore each path from to ; this can be
+done either with any fast algorithm that finds LCA, or by searching for
+LCA ""naively"" by ascending from one of those vertices until we arrive at
+the ancestor of another vertex; this approach will visit at most
+vertices.Overall, this solution runs in .
+","['2-sat', 'dfs and similar', 'dsu', 'graphs', 'trees']",2600,2600,F. Words on Tree
+https://codeforces.com//contest/1567/problem/F,1099178,,1567F,1567,F. One-Four Overload,"Alice has an empty grid with n rows and m columns. Some of the cells are
+marked, and . (Two squares are if they share a side.) Alice wants to
+fill each cell with a number such that the following statements are
+true: every cell contains either the number 1 or 4; every cell contains
+the sum of the numbers in all cells adjacent to it (if a marked cell is
+not adjacent to any unmarked cell, this sum is 0); every cell contains a
+multiple of 5. Alice couldn’t figure it out, so she asks Bob to help
+her. Help Bob find any such grid, or state that no such grid exists.
+","['#include <bits/stdc++.h>\nusing namespace std;\n\nconst int maxN = 555, maxM = maxN * maxN * 2;\nint n, m, c[maxN][maxN];\nchar b[maxN][maxN];\nint f[maxM], vis[maxM];\nint dx[] = {1, -1, 0, 0}, dy[] = {0, 0, 1, -1};\nvector<int> p[maxM];\n\nint find(int x) {\n\tif (f[x] == x) return x;\n\telse return f[x] = find(f[x]);\n}\n\nvoid merge(int u, int v) {\n\tu = find(u);\n\tv = find(v);\n\tf[find(u)] = find(v);\n}\n\nint main() {\n\tscanf(""%d%d"", &n, &m);\n\tfor (int i = 0; i < n; i++) {\n\t\tscanf(""%s"", b[i]);\n\t}\n\tfor (int i = 0; i < n; i++) {\n\t\tfor (int j = 0; j < m; j++) {\n\t\t\tf[(i * m + j) * 2] = (i * m + j) * 2;\n\t\t\tf[(i * m + j) * 2 + 1] = (i * m + j) * 2 + 1;\n\t\t\tvis[i * m + j] = (b[i][j] == \'.\');\n\t\t}\n\t}\n\tfor (int i = 0; i < n; i++) for (int j = 0; j < m; j++) if (b[i][j] == \'X\') {\n\t\t\t\tvector<int> d;\n\t\t\t\tfor (int k = 0; k < 4; k++) {\n\t\t\t\t\tif (b[i + dx[k]][j + dy[k]] == \'.\') {\n\t\t\t\t\t\td.push_back((i + dx[k])*m + (j + dy[k]));\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif (d.size() % 2 != 0) {\n\t\t\t\t\tprintf(""NO"");\n\t\t\t\t\treturn 0;\n\t\t\t\t}\n\t\t\t\tif (d.size() == 0) continue;\n\t\t\t\tif (d.size() == 2) {\n\t\t\t\t\tmerge(d[0] * 2, d[1] * 2 + 1);\n\t\t\t\t\tmerge(d[0] * 2 + 1, d[1] * 2);\n\t\t\t\t}\n\t\t\t}\n\n\tfor (int i = 0; i < n; i++) for (int j = 0; j < m; j++) if (b[i][j] == \'X\') {\n\t\t\t\tvector<int> d;\n\t\t\t\tfor (int k = 0; k < 4; k++) {\n\t\t\t\t\tif (b[i + dx[k]][j + dy[k]] == \'.\') {\n\t\t\t\t\t\td.push_back((i + dx[k])*m + (j + dy[k]));\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif (d.size() <= 2) continue;\n\t\t\t\tmerge(d[0] * 2, d[1] * 2 );\n\t\t\t\tmerge(d[0] * 2 + 1, d[1] * 2 + 1);\n\t\t\t\tmerge(d[2] * 2, d[3] * 2 );\n\t\t\t\tmerge(d[2] * 2 + 1, d[3] * 2 + 1);\n\n\t\t\t\tmerge(d[0] * 2, d[2] * 2 + 1);\n\t\t\t\tmerge(d[0] * 2 + 1, d[2] * 2);\n\n\t\t\t}\n\tfor (int i = 0; i < n * m; i++) assert(find(2 * i) != find(2 * i + 1));\n\tfor (int i = 0; i < 2 * n * m; i++) if (vis[i / 2]) p[find(i)].push_back(i);\n\tfor (int i = 0; i < 2 * n * m; i += 2) {\n\t\tif (p[i].empty()) continue;\n\t\tfor (auto q : p[i]) {\n\t\t\tif (q % 2 == 1) {\n\t\t\t\tc[q / 2 / m][q / 2 % m] = 4;\n\t\t\t} else {\n\t\t\t\tc[q / 2 / m][q / 2 % m] = 1;\n\t\t\t}\n\t\t}\n\t}\n\tfor (int i = 0; i < n; i++) for (int j = 0; j < m; j++) if (b[i][j] == \'X\') {\n\t\t\t\tfor (int k = 0; k < 4; k++) {\n\t\t\t\t\tif (b[i + dx[k]][j + dy[k]] == \'.\') {\n\t\t\t\t\t\tc[i][j] += c[i + dx[k]][j + dy[k]];\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\tputs(""YES"");\n\tfor (int i = 0; i < n; i++) {\n\t\tfor (int j = 0; j < m; j++) printf(""%d "", c[i][j]);\n\t\tputs("""");\n\t}\n}']",,,"['2-sat', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs', 'implementation']",2700,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\F. One-Four Overload.json,https://codeforces.com//blog/entry/94581,"Letâs look at the numbers in the grid modulo . and are and modulo , and
+by definition each marked cell must be modulo . This means that each
+marked cell must have an even number of unmarked neighbors, and there
+must be an equal number of s and s among those neighbors.In other words,
+the problem is about two-coloring a grid so each marked square has the
+same number of red and blue neighbors. If each cell is adjacent to 2 or
+4 unmarked cells, then they will form a graph whose faces are
+two-colorable (the proof of this is below), which will satisfy all
+conditions, since all cells adjacent to 2 unmarked cells will be
+adjacent to two cells on opposite faces. However, the tricky case is to
+deal with cells with 0 unmarked neighbors.The idea is to put a ""mask"" on
+top of the grid, which will also allow the cells with no unmarked
+neighbors to satisfy the condition while not interfering with already
+placed cells. That is, in the coloring terminology above, we will two
+color the grid, and then flip some cells according to the ""mask"" such
+that all cells with 2 or 4 unmarked neighbors still satisfy the
+condition, and all cells with 0 unmarked neighbors now satisfy the
+condition. We claim that we should flip all cells in all even-numbered
+columns; that is, the mask should contain columns alternately colored
+red and blue. Letâs prove this works.There are four types of marked
+cells: a marked cell with no marked neighbors: all four neighbors are in
+same connected component, so none of them will be ""flipped"" with respect
+to the rest, and they will work: they will be the numbers by the mask. a
+marked cell with only marked neighors: nothing to check. a marked cell
+with marked neighbors in the shape of an L tromino: again, these
+unmarked cells must be part of same connected component, so they will
+work: they will be the numbers and by the mask. a marked cell with
+marked neighbors in the shape of an I tromino: then the cell on one side
+is necessarily in a different connected component than the other, so one
+will be flipped by the two-coloring, and they will be the right
+parities. It suffices to show that the graph formed by edges between
+connected components of unmarked cells is bipartite. Consider instead
+the graph formed by the marked cells, with an edge between orthogonally
+adjacent cells. Consider each connected component of this graph
+individually. By the condition all vertices have degree 0, 2, or 4, but
+none can have degree 0 because the graph is connected. Now by a theorem
+of Euler this graph must have a Eulerian cycle.Now we have a more
+general claim: the face-vertex dual of a Eulerian graph is bipartite.
+Suppose otherwise. Then the dual has some odd cycle. This means that
+some face of the dual must be bounded by an odd number of edges, since
+you can never ""split"" an odd cycle into only even ones. Also, the dual
+is planar, because our original graph is obviously planar (we are given
+an explicit planar embedding of it!).Now some face of the dual has an
+odd number of edges. This means that in the dual graph of the dual, some
+vertex has odd degree. But the dual graph of the dual is the original
+graph. So the original graph is both Eulerian and has odd degree, which
+is absurd.Finally, even though there are many connected components, it
+is clear that they do not interact: just set the infinite outside face
+to be one color, and the rest of the faces will be colored
+automatically.Therefore this graph is bipartite, so we can two-color as
+desired, and we are done. Time complexity: .
+","['2-sat', 'constructive algorithms', 'dfs and similar', 'dsu', 'graphs', 'implementation']",2700,2700,F. One-Four Overload
+https://codeforces.com//contest/1215/problem/F,412396,,1215F,1215,F. Radio Stations,"In addition to complaints about lighting, a lot of complaints about
+insufficient radio signal covering has been received by Bertown city
+hall recently. n complaints were sent to the mayor, all of which are
+suspiciosly similar to each other: in the i-th complaint, one of the
+radio fans has mentioned that the signals of two radio stations x_i and
+y_i are not covering some parts of the city, and demanded that the
+signal of of these stations can be received in the whole city.Of cousre,
+the mayor of Bertown is currently working to satisfy these complaints. A
+new radio tower has been installed in Bertown, it can transmit a signal
+with any integer power from 1 to M (let’s denote the signal power as f).
+The mayor has decided that he will choose a set of radio stations and
+establish a contract with every chosen station. To establish a contract
+with the i-th station, the following conditions should be met: the
+signal power f should be not less than l_i, otherwise the signal of the
+i-th station won’t cover the whole city; the signal power f should be
+not greater than r_i, otherwise the signal will be received by the
+residents of other towns which haven’t established a contract with the
+i-th station. All this information was already enough for the mayor to
+realise that choosing the stations is hard. But after consulting with
+specialists, he learned that some stations the signals of some stations
+may interfere with each other: there are m pairs of stations (u_i, v_i)
+that use the same signal frequencies, and for each such pair it is
+impossible to establish contracts with both stations. .The mayor finds
+it really hard to analyze this situation, so he hired you to help him.
+You have to choose signal power f and a set of stations to establish
+contracts with such that: all complaints are satisfied (formally, for
+every i
+in [1, n] the city establishes a contract either with station x_i, or
+with station y_i); no two chosen stations interfere with each other
+(formally, for every i
+in [1, m] the city establish a contract either with station u_i, or with
+station v_i); for each chosen station, the conditions on signal power
+are met (formally, for each chosen station i the condition l_i
+le f
+le r_i is met).
+","['#include<bits/stdc++.h>\n#define ll long long\n#define uint unsigned\n#define ull unsigned ll\n#define pii pair<int,int>\n#define pll pair<ll,ll>\n#define PB push_back\n#define fi first\n#define se second\n#define For(i,j,k) for (int i=(int)(j);i<=(int)(k);i++)\n#define Rep(i,j,k) for (int i=(int)(j);i>=(int)(k);i--)\n#define CLR(a,v) memset(a,v,sizeof(a))\n#define CPY(a,b) memcpy(a,b,sizeof(a))\nusing namespace std;\nconst int N=2000005;\nint n,p,M,m,nd;\nstruct edge{\n\tint to,next;\n}e[N*2];\nint head[N],tot,T,top;\nint dfn[N],low[N],sta[N];\nint be[N],vis[N],blk;\nint L[N],R[N],q[N];\nvector<int> veci[N],vecQ[N];\nvoid add(int x,int y){\n\te[++tot]=(edge){y,head[x]};\n\thead[x]=tot;\n}\nvoid tarjan(int x){\n\tlow[x]=dfn[x]=++T;\n\tvis[x]=1; sta[++top]=x;\n\tfor (int i=head[x];i;i=e[i].next)\n\t\tif (!dfn[e[i].to]){\n\t\t\ttarjan(e[i].to);\n\t\t\tlow[x]=min(low[x],low[e[i].to]);\n\t\t}\n\t\telse if (vis[e[i].to])\n\t\t\tlow[x]=min(low[x],dfn[e[i].to]);\n\tif (low[x]==dfn[x]){\n\t\tblk++;\n\t\tint y=19260817;\n\t\tfor (;y!=x;){\n\t\t\ty=sta[top--];\n\t\t\tvis[y]=0; be[y]=blk;\n\t\t}\n\t}\n}\nint main(){\n\tscanf(""%d%d%d%d"",&n,&p,&M,&m);\n\tFor(i,1,n){\n\t\tint x,y;\n\t\tscanf(""%d%d"",&x,&y);\n\t\tadd(x+p,y); add(y+p,x);\n\t}\n\tFor(i,1,p){\n\t\tscanf(""%d%d"",&L[i],&R[i]);\n\t\tveci[R[i]].PB(i);\n\t\tvecQ[L[i]].PB(i);\n\t}\n\tFor(i,1,m){\n\t\tint x,y;\n\t\tscanf(""%d%d"",&x,&y);\n\t\tadd(x,y+p); add(y,x+p);\n\t}\n\tnd=p*2;\n\tint now1=++nd;\n\tint now2=++nd;\n\tFor(i,1,M){\n\t\tFor(j,0,vecQ[i].size()-1){\n\t\t\tadd(vecQ[i][j],now1);\n\t\t\tadd(now2,vecQ[i][j]+p);\n\t\t}\n\t\tFor(j,0,veci[i].size()-1){\n\t\t\t++nd;\n\t\t\tadd(nd,now1);\n\t\t\tadd(nd,veci[i][j]+p);\n\t\t\tnow1=nd;\n\t\t\t++nd;\n\t\t\tadd(now2,nd);\n\t\t\tadd(veci[i][j],nd);\n\t\t\tnow2=nd;\n\t\t}\n\t}\n\tFor(i,1,2*p)\n\t\tif (!dfn[i])\n\t\t\ttarjan(i);\n\tFor(i,1,p)\n\t\tif (be[i]==be[i+p])\n\t\t\treturn puts(""-1""),0;\n\tint l=1,r=M;\n\tFor(i,1,p)\n\t\tif (be[i]<be[i+p]){\n\t\t\tq[++*q]=i;\n\t\t\tl=max(l,L[i]);\n\t\t\tr=min(r,R[i]);\n\t\t}\n\tprintf(""%d %d\\n"",*q,l);\n\tFor(i,1,*q) printf(""%d "",q[i]);\n}']",,,['2-sat'],2700,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\F. Radio Stations.json,https://codeforces.com//blog/entry/69815,"Letâs try to solve the problem without any constraints on (we just need
+to choose a set of stations that satisfies all the complaints and
+contains no forbidden pair). We can see that this is an instance of
+2-SAT: we can convert it into a logical expression that is a conjunction
+of some clauses, and each clause contains exactly two variables (maybe
+negated), we have to assign some values to all variables so that this
+expression is true. The -th variable if we include the -th station in
+our answer, or otherwise. We can solve this problem in linear time by
+building an implication graph and finding strongly connected components
+in it.If the constraints were lower, we could iterate on and initially
+set all variables corresponding to stations we canât use with fixed to .
+But this solution is quadratic, so we have to include into our original
+2-SAT problem.Letâs introduce additional variables, the -th of them
+corresponding to the fact """". Add clause of the form "" OR NOT "" into our
+conjunction. The prefix of additional variables which are equal to can
+be transformed into the value or we should use, and vice versa. If we
+introduce these variables, the constraints on that are implied by some
+station can be modeled with two additiona clauses: "" OR station is not
+used"" and ""NOT OR station is not used"". So we get a linear solution
+(though with a noticeable constant factor).
+",['2-sat'],2700,2700,F. Radio Stations
+https://codeforces.com//contest/1995/problem/E1,2772829,,1995E1,1995,E1. Let Me Teach You a Lesson  Easy Version,"Arthur is giving a lesson to his famous 2 n knights. Like any other
+students, they’re sitting at the desks in pairs, but out of habit in a
+circle. The knight 2 i - 1 is sitting at the desk with the knight 2
+i.Each knight has , which can be measured by an integer. Let’s denote
+the intelligence of the i-th knight as a_i. Arthur wants the maximal
+difference in total intelligence over all pairs of desks to be as small
+as possible. More formally, he wants to minimize
+max
+limits_{1
+le i
+le n} (a_{2 i - 1} + a_{2 i}) -
+min
+limits_{1
+le i
+le n} (a_{2 i - 1} + a_{2 i}).However, the Code of Chivalry only allows
+swapping the opposite knights in the circle, i.e., Arthur can
+simultaneously perform a_i := a_{i + n}, a_{i + n} := a_i for any 1
+le i
+le n. Arthur can make any number of such swaps. What is the best result
+he can achieve?
+","[""// superyijin AK IOI// wangsiyuanZP AK IOI#pragma GCC optimize(2)#pragma GCC optimize(3)#include <bits/stdc++.h>#define int long longusing namespace std;int n, a[4010], b[8010], dp[4010][2][2];int f(int x){\tif (x <= n) return x + n;\telse return x - n;}int fff(int x){\tif (x & 1) return x + 1;\telse return x + n + 1;}signed main(){\tios::sync_with_stdio(0);\tcin.tie(0), cout.tie(0);\tint t;\tcin >> t;\twhile (t--)\t{\t\tint m = 0;\t\tcin >> n;\t\tfor (int i = 1; i <= 2 * n; i++) cin >> a[i];\t\tfor (int i = 2; i <= 2 * n; i += 2)\t\t{\t\t\tb[++m] = a[i - 1] + a[i];\t\t\tb[++m] = a[f(i - 1)] + a[i];\t\t\tb[++m] = a[i - 1] + a[f(i)];\t\t\tb[++m] = a[f(i - 1)] + a[f(i)];\t\t}\t\tsort(b + 1, b + m + 1);\t\tint ans = 1e18;\t\tfor (int i = 1; i <= m; i++)\t\t{\t\t\tint x = b[i];\t\t\tfor (int j = 0; j <= n; j++) for (int i1 = 0; i1 <= 1; i1++) for (int i2 = 0; i2 <= 1; i2++) dp[j][i1][i2] = 1e18;\t\t\tif (n % 2 == 0)\t\t\t{\t\t\t\tdp[0][0][0] = 0;\t\t\t\tfor (int j = 2; j <= n; j += 2)\t\t\t\t{\t\t\t\t\tint x1 = a[j - 1] + a[j], x2 = a[f(j - 1)] + a[j], x3 = a[j - 1] + a[f(j)], x4 = a[f(j - 1)] + a[f(j)];\t\t\t\t\tif (min(x1, x4) >= x) dp[j][0][0] = min(dp[j][0][0], max(dp[j - 2][0][0], max(x1, x4)));\t\t\t\t\tif (min(x2, x3) >= x) dp[j][0][0] = min(dp[j][0][0], max(dp[j - 2][0][0], max(x2, x3)));\t\t\t\t}\t\t\t\tans = min(ans, dp[n][0][0] - x);\t\t\t}\t\t\telse\t\t\t{\t\t\t\tdp[0][0][0] = dp[0][1][1] = 0;\t\t\t\tfor (int j = 1; j <= n - 1; j++)\t\t\t\t{\t\t\t\t\tfor (int i1 = 0; i1 <= 1; i1++) for (int i2 = 0; i2 <= 1; i2++) for (int i3 = 0; i3 <= 1; i3++)\t\t\t\t\t{\t\t\t\t\t\tint k1 = fff(j) - 1, k2 = fff(j);\t\t\t\t\t\tif (i2) k1 = f(k1);\t\t\t\t\t\tif (i3) k2 = f(k2);\t\t\t\t\t\tif (a[k1] + a[k2] < x) continue;\t\t\t\t\t\tdp[j][i1][i3] = min(dp[j][i1][i3], max(dp[j - 1][i1][i2], a[k1] + a[k2]));\t\t\t\t\t}\t\t\t\t}\t\t\t\tfor (int i1 = 0; i1 <= 1; i1++) for (int i2 = 0; i2 <= 1; i2++)\t\t\t\t{\t\t\t\t\tint k1 = n, k2 = n + 1;\t\t\t\t\tif (i1) k2 = f(k2);\t\t\t\t\tif (i2) k1 = f(k1);\t\t\t\t\tif (a[k1] + a[k2] < x) continue;\t\t\t\t\tans = min(ans, max(dp[n - 1][i1][i2], a[k1] + a[k2]) - x);\t\t\t\t}\t\t\t}\t\t}\t\tcout << ans << '\\n';\t}\treturn 0;}// superyijin AK IOI// wangsiyuanZP AK IOI""]",,,"['2-sat', 'data structures', 'dp', 'matrices', 'two pointers']",2700,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV2\E1. Let Me Teach You a Lesson  Easy Version .json,https://codeforces.com//blog/entry/131851,"Why independently?Let a desk have knights with intelligence , and the
+opposite one with , . Since , the minimal total intelligence on these
+desks is greater iff the maximal total intelligence is less.
+","['2-sat', 'data structures', 'dp', 'matrices', 'two pointers']",2700,2700,E1. Let Me Teach You a Lesson  Easy Version
+https://codeforces.com//contest/1697/problem/F,1427645,,1697F,1697,F. Too Many Constraints,"You are asked to build an array a, consisting of n integers, each
+element should be from 1 to k.The array should be non-decreasing (a_i
+le a_{i+1} for all i from 1 to n-1). You are also given additional
+constraints on it. Each constraint is of one of three following types:
+1 i x: a_i be equal to x; 2 i j x: a_i + a_j should be less than or
+equal to x; 3 i j x: a_i + a_j should be greater than or equal to x.
+Build any non-decreasing array that satisfies all constraints or report
+that no such array exists.
+","['/**\n *    author:  tourist\n *    created: 12.06.2022 19:00:43       \n**/\n#include <bits/stdc++.h>\n\nusing namespace std;\n\n#ifdef LOCAL\n#include ""algo/debug.h""\n#else\n#define debug(...) 42\n#endif\n\ntemplate <typename T>\nclass graph {\n public:\n  struct edge {\n    int from;\n    int to;\n    T cost;\n  };\n\n  vector<edge> edges;\n  vector<vector<int>> g;\n  int n;\n\n  graph(int _n) : n(_n) {\n    g.resize(n);\n  }\n\n  virtual int add(int from, int to, T cost) = 0;\n};\n\ntemplate <typename T>\nclass digraph : public graph<T> {\n public:\n  using graph<T>::edges;\n  using graph<T>::g;\n  using graph<T>::n;\n\n  digraph(int _n) : graph<T>(_n) {\n  }\n\n  int add(int from, int to, T cost = 1) {\n    assert(0 <= from && from < n && 0 <= to && to < n);\n    int id = (int) edges.size();\n    g[from].push_back(id);\n    edges.push_back({from, to, cost});\n    return id;\n  }\n\n  digraph<T> reverse() const {\n    digraph<T> rev(n);\n    for (auto &e : edges) {\n      rev.add(e.to, e.from, e.cost);\n    }\n    return rev;\n  }\n};\n\ntemplate <typename T>\nvector<int> find_scc(const digraph<T> &g, int &cnt) {\n  digraph<T> g_rev = g.reverse();\n  vector<int> order;\n  vector<bool> was(g.n, false);\n  function<void(int)> dfs1 = [&](int v) {\n    was[v] = true;\n    for (int id : g.g[v]) {\n      auto &e = g.edges[id];\n      int to = e.to;\n      if (!was[to]) {\n        dfs1(to);\n      }\n    }\n    order.push_back(v);\n  };\n  for (int i = 0; i < g.n; i++) {\n    if (!was[i]) {\n      dfs1(i);\n    }\n  }\n  vector<int> c(g.n, -1);\n  function<void(int)> dfs2 = [&](int v) {\n    for (int id : g_rev.g[v]) {\n      auto &e = g_rev.edges[id];\n      int to = e.to;\n      if (c[to] == -1) {\n        c[to] = c[v];\n        dfs2(to);\n      }\n    }\n  };\n  cnt = 0;\n  for (int id = g.n - 1; id >= 0; id--) {\n    int i = order[id];\n    if (c[i] != -1) {\n      continue;\n    }\n    c[i] = cnt++;\n    dfs2(i);\n  }\n  return c;\n}\n\nclass twosat {\n public:\n  digraph<int> g;\n  int n;\n\n  twosat(int _n) : g(digraph<int>(2 * _n)), n(_n) {\n  }\n\n  inline void add(int x, int value_x) {\n    assert(0 <= x && x < n);\n    assert(0 <= value_x && value_x <= 1);\n    g.add(2 * x + (value_x ^ 1), 2 * x + value_x);\n  }\n  \n  inline void add(int x, int value_x, int y, int value_y) {\n    assert(0 <= x && x < n && 0 <= y && y < n);\n    assert(0 <= value_x && value_x <= 1 && 0 <= value_y && value_y <= 1);\n    g.add(2 * x + (value_x ^ 1), 2 * y + value_y);\n    g.add(2 * y + (value_y ^ 1), 2 * x + value_x);\n  }\n\n  inline vector<int> solve() {\n    int cnt;\n    vector<int> c = find_scc(g, cnt);\n    vector<int> res(n);\n    for (int i = 0; i < n; i++) {\n      if (c[2 * i] == c[2 * i + 1]) {\n        return vector<int>();\n      }\n      res[i] = (c[2 * i] < c[2 * i + 1]);\n    }\n    return res;\n  }\n};\n\nint main() {\n  ios::sync_with_stdio(false);\n  cin.tie(0);\n  int tt;\n  cin >> tt;\n  while (tt--) {\n    int n, m, k;\n    cin >> n >> m >> k;\n    twosat ts(n * (k + 1));\n    for (int i = 0; i < n; i++) {\n      ts.add(i * (k + 1) + 0, 0);\n      ts.add(i * (k + 1) + k, 1);\n      for (int j = 0; j < k; j++) {\n        ts.add(i * (k + 1) + j, 0, i * (k + 1) + (j + 1), 1);\n      }\n    }\n    for (int i = 0; i < n - 1; i++) {\n      for (int j = 1; j < k; j++) {\n        ts.add(i * (k + 1) + j, 1, (i + 1) * (k + 1) + j, 0);\n      }\n    }\n    while (m--) {\n      int op;\n      cin >> op;\n      if (op == 1) {\n        int i, x;\n        cin >> i >> x;\n        --i;\n        ts.add(i * (k + 1) + x - 1, 1, i * (k + 1) + x, 0);\n      }\n      if (op == 2) {\n        int i, j, x;\n        cin >> i >> j >> x;\n        --i; --j;\n        for (int p = 0; p <= k; p++) {\n          int q = x - 1 - p;\n          if (q >= 0 && q <= k) {\n            ts.add(i * (k + 1) + p, 1, j * (k + 1) + q, 1);\n          }\n        }\n      }\n      if (op == 3) {\n        int i, j, x;\n        cin >> i >> j >> x;\n        --i; --j;\n        for (int p = 0; p <= k; p++) {\n          int q = x - 1 - p;\n          if (q >= 0 && q <= k) {\n            ts.add(i * (k + 1) + p, 0, j * (k + 1) + q, 0);\n          }\n        }\n      }\n    }\n    auto res = ts.solve();\n    if (res.empty()) {\n      cout << -1 << \'\\n\';\n      continue;\n    }\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) {\n      for (int j = 1; j <= k; j++) {\n        if (res[i * (k + 1) + j]) {\n          a[i] = j;\n          break;\n        }\n      }\n    }\n    for (int i = 0; i < n; i++) {\n      cout << a[i] << "" \\n""[i == n - 1];\n    }\n  }\n  return 0;\n}\n']",,,"['2-sat', 'constructive algorithms', 'graphs', 'implementation']",2800,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\EDUCATIONAL\F. Too Many Constraints.json,https://codeforces.com//blog/entry/103835,"Imagine there were no constraints of the second or the third types. Then
+it would be possible to solve the problem with some greedy algorithm.
+Unfortunately, when both these constraints are present, itâs not
+immediately clear how to adapt the greedy.Dynamic programming is
+probably also out of question, because you canât maintain all possible
+cuts between equal values on each prefix.Thus, letâs try to make a graph
+problem out of this. Who knows, maybe a flow or something else could
+work.Create nodes for each position. Let the -th of them on the -th
+position represent the condition of kind ""is equal to ?"". Then all
+constraints can be described as edges on this graph. Binary variables,
+restrictive edges. Surely, this is 2-SAT.Connect the pairs of values
+that satisfy each constraint. Add the edges between the adjacent
+positions to enforce the restriction on the non-decreasing order.
+Prohibit each position to be assigned to multiple values. Force each
+position to be assigned at least one value. Huh, itâs not that easy.
+Thatâs where the 2-SAT idea fails. We want the conditions of form . But
+that is not allowed, since 2-SAT has to have two variables in a
+clause.Thatâs where the main idea of the problem comes up. Instead of
+making our nodes represent , letâs make them and try building the graph
+again.If , then all nodes for will be true, and the rest will be false.
+So if is false, then is false. That will enforce the validity of the
+nodes themselves.First, the order. If is true, then is true.The first
+type of constraints. is basically the same as ( or ). For our
+conditions, itâs rather ((not ) or ).The second type of constraints. .
+Let be greater than or equal to some . Then, for this constraint to
+hold, should be no greater than . Thus, if is true, then should be
+false. Same for and swapped.The third type of constraints is similar. .
+Let be less than or equal to some . Then, for this constraint to hold,
+should be greater than or equal to . Thus, if is false, then should be
+true. Same for and swapped.And thatâs it. Solve the 2-SAT and restore
+the answer. I can advise making not but actually nodes for and force the
+values to be between and . That will simplify the checks while adding
+the constraints.Overall complexity: .
+","['2-sat', 'constructive algorithms', 'graphs', 'implementation']",2800,2800,F. Too Many Constraints
+https://codeforces.com//contest/1545/problem/C,1042719,,1545C,1545,C. AquaMoon and Permutations,"Cirno has prepared n arrays of length n each. Each array is a
+permutation of n integers from 1 to n. These arrays are special: for all
+1
+leq i
+leq n, if we take the i-th element of each array and form another array
+of length n with these elements, the resultant array is also a
+permutation of n integers from 1 to n. In the other words, if you put
+these n arrays under each other to form a matrix with n rows and n
+columns, this matrix is a Latin square.Afterwards, Cirno added
+additional n arrays, each array is a permutation of n integers from 1 to
+n. For all 1
+leq i
+leq n, there exists position 1
+leq k
+leq n, such that for the i-th array and the (n + i)-th array, the k-th
+element of both arrays is the same. Notice that the arrays indexed from
+n + 1 to 2n form a Latin square. Also, Cirno made sure that for all 2n
+arrays, no two arrays are completely equal, i. e. for all pair of
+indices 1
+leq i < j
+leq 2n, there exists position 1
+leq k
+leq n, such that the k-th elements of the i-th and j-th array are
+.Finally, Cirno arbitrarily changed the order of 2n arrays.AquaMoon
+calls a subset of all 2n arrays of size n if these arrays from a Latin
+square.AquaMoon wants to know how many good subsets exist. Because this
+number may be particularly large, find it modulo 998
+,244
+,353. Also, she wants to find any good subset. Can you help her?
+","['#include<bits/stdc++.h>\n#define F first\n#define S second\n#define pb push_back\nusing namespace std;\ntypedef long long ll;\ntypedef pair<int,int>pi;\ntypedef vector<int>vi;\nconst int maxn=505;\nconst int M=998244353;\nint c[505][505],a[1005][505],n,_;\nbool f[1005][1005],vis[1005];\nvi ans;\nvoid dfs(int u,int o){\n    if (!o) ans.pb(u); vis[u]=1;\n    for (int i=1;i<=n*2;i++) if (!vis[i]&&f[u][i]) dfs(i,o^1);\n}\nvoid del(int x){\n    vis[x]=1;\n    for (int i=1;i<=n;i++) c[i][a[x][i]]--;\n}\nvoid solve(){\n    scanf(""%d"",&n);\n    memset(vis,0,sizeof(vis));\n    memset(c,0,sizeof(c));\n    memset(f,0,sizeof(f));\n    ans.clear();\n    for (int i=1;i<=n*2;i++){\n        for (int j=1;j<=n;j++){\n            scanf(""%d"",&a[i][j]);\n            c[j][a[i][j]]++;\n        }\n        for (int j=1;j<i;j++)\n            for (int k=1;k<=n;k++)\n                if (a[i][k]==a[j][k]){\n                    f[i][j]=f[j][i]=1;\n                    break;\n                }\n    }\n    c[0][0]=1001;\n    while (1){\n        int p=0,q=0;\n        for (int i=1;i<=n;i++)\n            for (int j=1;j<=n;j++)\n                if (c[i][j]>0&&c[i][j]<c[p][q]) p=i,q=j;\n        if (c[p][q]>1) break;\n        int w=-1;\n        for (int i=1;i<=n*2;i++)\n            if (!vis[i]&&a[i][p]==q){\n                w=i;\n                break;\n            }\n        assert(w!=-1);\n        del(w);ans.pb(w);\n        for (int i=1;i<=n*2;i++) if (!vis[i]&&f[i][w]) del(i);\n    }\n    int tot=1;\n    for (int i=1;i<=n*2;i++) if (!vis[i]) dfs(i,0),tot=tot*2%M;\n    printf(""%d\\n"",tot);\n    sort(ans.begin(),ans.end());\n    for (auto x:ans) printf(""%d "",x);puts("""");\n}\nint main(){\n    scanf(""%d"",&_);\n    while (_--) solve();\n}\n\n']",,,"['2-sat', 'brute force', 'combinatorics', 'constructive algorithms', 'graph matchings', 'graphs']",2800,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\C. AquaMoon and Permutations.json,https://codeforces.com//blog/entry/92739,"Among all the arrays not be chosen, if an array have a number which appears exactly once at its column, that the array must belong to the n
+ original arrays. So, we can choose the array and delete all arrays have at least one same bit with it.
+
+If there not exists such an array discribed above, according to the Pigeonhole Principle, all numbers of the unchosen arrays must appear exactly twice on their columns. It means either the original arrays or the additional arrays can form a correct latin square. So, it's correct to choose any one of the unchosen array and delete all arrays have at least one same bit with it. Meanwhile, we need to multiply the number of solutions by 2.
+
+We need to repeat the above operations, until we have chosen n
+ arrays.","['2-sat', 'brute force', 'combinatorics', 'constructive algorithms', 'graph matchings', 'graphs']",2800,2800,C. AquaMoon and Permutations
+https://codeforces.com//contest/587/problem/D,38261,,587D,587,D. Duff in Mafia,"Duff is one if the heads of Mafia in her country, Andarz Gu. Andarz Gu
+has cities (numbered from 1 to ) connected by bidirectional roads
+(numbered by to ).Each road has a destructing time, and a color. -th
+road connects cities and and its color is and its destructing time is
+.Mafia wants to destruct a in Andarz Gu. A is a subset of roads such
+that no two roads in this subset has common endpoint. They can destruct
+these roads in parallel, i. e. the total destruction time is a maximum
+over destruction times of all selected roads. They want two conditions
+to be satisfied: The remaining roads form a . Destructing time of this
+matching is minimized. The remaining roads after destructing this
+matching form a if and only if no two roads of the same color have same
+endpoint, or, in the other words, edges of each color should form a
+.There is no programmer in Mafia. That’s why Duff asked for your help.
+Please help her and determine which matching to destruct in order to
+satisfied those conditions (or state that this is not possible).
+","['#include<cstdio>\n#include<cstring>\n#include<cstdlib>\n#include<cmath>\n#include<iostream>\n#include<algorithm>\n#include<vector>\n#include<map>\n#include<set>\n#include<queue>\n#include<bitset>\n#include<utility>\n#include<functional>\n#include<iomanip>\n#include<sstream>\n#include<ctime>\n#include<cassert>\nusing namespace std;\n#define y0 y0z\n#define y1 y1z\n#define yn ynz\n#define j0 j0z\n#define j1 j1z\n#define jn jnz\n#define tm tmz\n#define pi ((db)3.14159265358979323846264338327950288L)\n#define buli __builtin_popcountll\n#define mp make_pair\n#define pb push_back\n#define fi first\n#define se second\n#define fil(a,b) memset((a),(b),sizeof(a))\n#define cl(a) fil(a,0)\n#define siz(x) ((int)(x).size())\n#define all(x) (x).begin(),(x).end()\n#define foreach(it,a) for(__typeof((a).begin()) it=(a).begin();it!=(a).end();it++)\n#define rep(i,a,b) for (int i=(a),_ed=(b);i<_ed;i++)\n#define per(i,a,b) for (int i=(b)-1,_ed=(a);i>=_ed;i--)\n#define pw(x) ((ll(1))<<(x))\n#define upmo(a,b) (((a)=((a)+(b))%mo)<0?(a)+=mo:(a))\ntypedef pair<int,int> pii;\ntypedef vector<int> vi;\ntypedef vector<pii> vpii;\ntemplate<typename T,typename S>inline bool upmin(T&a,const S&b){return a>b?a=b,1:0;}\ntemplate<typename T,typename S>inline bool upmax(T&a,const S&b){return a<b?a=b,1:0;}\ntemplate<typename N,typename PN>inline N flo(N a,PN b){return a>=0?a/b:-((-a-1)/b)-1;}\ntemplate<typename N,typename PN>inline N cei(N a,PN b){return a>0?(a-1)/b+1:-(-a/b);}\ntemplate<typename N>N gcd(N a,N b){return b?gcd(b,a%b):a;}\n#if ( ( _WIN32 || __WIN32__ ) && __cplusplus < 201103L)\n#define lld ""%I64d""\n#else\n#define lld ""%lld""\n#endif\ninline void gn(long long&x){\n\tint sg=1;char c;while(((c=getchar())<\'0\'||c>\'9\')&&c!=\'-\');c==\'-\'?(sg=-1,x=0):(x=c-\'0\');\n\twhile((c=getchar())>=\'0\'&&c<=\'9\')x=x*10+c-\'0\';x*=sg;\n}\ninline void gn(int&x){long long t;gn(t);x=t;}\ninline void gn(unsigned long long&x){long long t;gn(t);x=t;}\ninline void gn(double&x){double t;scanf(""%lf"",&t);x=t;}\ninline void gn(long double&x){double t;scanf(""%lf"",&t);x=t;}\n#ifdef JCVB\n#define debug(...) fprintf(stderr, __VA_ARGS__)\n#else\n#define debug(...) \n#endif\ntypedef long long ll;\ntypedef double db;\ninline ll sqr(ll a){return a*a;}\ninline db sqrf(db a){return a*a;}\nint inf=0x3f3f3f3f;\ndb eps=1e-6;\nint mo=1000000007;\nint qp(int a,ll b){int n=1;do{if(b&1)n=1ll*n*a%mo;a=1ll*a*a%mo;}while(b>>=1);return n;}\n\n\nnamespace sat{\n\n\tconst int SAT_MAXV=300000+5;\n\tconst int SAT_MAXE=300000+5;\n\tstruct edge{int v,next;}e[SAT_MAXE*4];int g[SAT_MAXV*2],etot;\n\tint vtot;\n\tvoid ae(int u,int v){\n\t\te[etot].v=v;e[etot].next=g[u];g[u]=etot++;\n\t\tupmax(vtot,(max(u,v)+1)>>1);\n\t}\n\tint dfn[SAT_MAXV*2],low[SAT_MAXV*2],stk[SAT_MAXV*2];bool inst[SAT_MAXV*2];int ind,top,scctot,sccid[SAT_MAXV*2],seq[SAT_MAXV*2],seqtot;\n\tint tmpans[SAT_MAXV*2],ans[SAT_MAXV];\n\tvoid dfs(int u){\n\t\tdfn[u]=low[u]=++ind;\n\t\tinst[stk[++top]=u]=1;\n\t\tfor (int i=g[u];~i;i=e[i].next)\n\t\t\tif(!dfn[e[i].v]){\n\t\t\t\tdfs(e[i].v);\n\t\t\t\tlow[u]=min(low[u],low[e[i].v]);\n\t\t\t}else if(inst[e[i].v])\n\t\t\t\tlow[u]=min(low[u],dfn[e[i].v]);\n\t\tif(low[u]==dfn[u]){\n\t\t\t++scctot;\n\t\t\twhile(1){\n\t\t\t\tbool bo=stk[top]==u;\n\t\t\t\tseq[++seqtot]=stk[top];\n\t\t\t\tsccid[stk[top]]=scctot;\n\t\t\t\tinst[stk[top--]]=0;\n\t\t\t\tif(bo)break;\n\t\t\t}\n\t\t}\n\t}\n\tvoid dfs2(int u){\n\t\ttmpans[u]=1;\n\t\tfor (int i=g[u];~i;i=e[i].next)if(!~tmpans[e[i].v])dfs2(e[i].v);\n\t}\n\tbool sat(){\n\t\trep(i,1,2*vtot+1)if(!dfn[i])dfs(i);\n\t\trep(i,1,vtot+1)if(sccid[2*i-1]==sccid[2*i])return 0;\n\t\treturn 1;\n\t}\n\tvoid getsol(){\n\t\trep(i,1,2*vtot+1)tmpans[i]=-1;\n\t\tper(i,1,2*vtot+1){\n\t\t\tint u=seq[i];\n\t\t\tif(!~tmpans[u]){\n\t\t\t\ttmpans[u]=0;\n\t\t\t\tif(u&1)u++;\n\t\t\t\telse u--;\n\t\t\t\tdfs2(u);\n\t\t\t}\n\t\t}\n\t\trep(i,1,vtot+1)ans[i]=tmpans[i*2-1];\n\t}\n\tvoid make(int i,bool v){\n\t\tif(v)ae(i*2,i*2-1);\n\t\telse ae(i*2-1,i*2);\n\t}\n\tvoid makenot(int i,bool v,int j,bool w){\n\t\tae(i*2-v,j*2-(!w)),ae(j*2-w,i*2-(!v));\n\t}\n\tvoid makeand(int i,int j,bool v){\n\t\tif(v)make(i,1),make(j,1);\n\t\telse makenot(i,1,j,1);\n\t}\n\tvoid makeor(int i,int j,bool v){\n\t\tif(!v)make(i,0),make(j,0);\n\t\telse makenot(i,0,j,0);\n\t}\n\tvoid makexor(int i,int j,bool v){\n\t\tif(v)makenot(i,0,j,0),makenot(i,1,j,1);\n\t\telse makenot(i,1,j,0),makenot(i,0,j,1);\n\t}\n\tvoid sat_init(){\n\t\tstatic bool ini=0;\n\t\tif(!ini){\n\t\t\tini=1;\n\t\t\tmemset(g,-1,sizeof(g));\n\t\t}else{\n\t\t\tfor (int i=0;i<=2*vtot;i++)g[i]=-1,dfn[i]=low[i]=sccid[i]=0;\n\t\t}\n\t\tvtot=etot=scctot=ind=seqtot=0;\n\t}\n\n};\n\n\nvi ad[55555];\nint n,m;\nstruct edge{\n\tint u,v,c,t,id;\n}e[55555];\nmap<int,int>ma;\nint check(int T){\n\tint ndtot=m;\n\tsat::sat_init();\n\tfor (int u=1;u<=n;u++){\n\t\tint bo=0;\n\t\tma.clear();\n\t\tfor (int i=0;i<siz(ad[u]);i++){\n\t\t\tint id=ad[u][i];\n\t\t\tif(ma[e[id].c]){\n\t\t\t\tif(bo)return 0;\n\t\t\t\tbo=e[id].c;\n\t\t\t}\n\t\t\tma[e[id].c]++;\n\t\t}\n\t\tif(bo){\n\t\t\tint x=0,y=0;\n\t\t\trep(i,0,siz(ad[u])){\n\t\t\t\tint id=ad[u][i];\n\t\t\t\tif(e[id].c!=bo)sat::make(id,0);\n\t\t\t\telse {\n\t\t\t\t\tif(x==0)x=id;\n\t\t\t\t\telse y=id;\n\t\t\t\t}\n\t\t\t}\n\t\t\tsat::makexor(x,y,1);\n\t\t}else{\n\t\t\trep(i,0,siz(ad[u])){\n\t\t\t\tint id=ad[u][i];\n\t\t\t\tsat::makenot(id,1,ndtot+i+1,0);\n\t\t\t\tif(i){\n\t\t\t\t\tsat::makenot(ndtot+i+1-1,1,ndtot+i+1,0);\n\t\t\t\t\tsat::makeand(ndtot+i+1-1,id,0);\n\t\t\t\t}\n\t\t\t}\n\t\t\tndtot+=siz(ad[u]);\n\t\t}\n\t}\n\trep(i,1,m+1)if(e[i].t>T)sat::make(i,0);\n\treturn sat::sat();\n}\n\nint main()\n{\n#ifdef JCVB\n\tfreopen(""1.in"",""r"",stdin);\n\tfreopen(""1.out"",""w"",stdout);\n\tint _time_jc=clock();\n#endif\n\tgn(n);gn(m);\n\trep(i,1,m+1){\n\t\tint u,v,c,t;\n\t\tgn(u);gn(v);gn(c);gn(t);\n\t\te[i]=(edge){u,v,c,t,i};\n\t\tad[u].pb(i);\n\t\tad[v].pb(i);\n\t}\n\tif(!check(2e9)){\n\t\tprintf(""No\\n"");\n\t}else{\n\t\tint l=0,r=1e9,mid;\n\t\twhile(l<=r){\n\t\t\tmid=l+r>>1;\n\t\t\tif(check(mid))r=mid-1;\n\t\t\telse l=mid+1;\n\t\t}\n\t\tcheck(l);\n\t\tsat::getsol();\n\t\tint su=0;\n\t\trep(i,1,m+1)if(sat::ans[i])su++;\n\t\tprintf(""Yes\\n%d %d\\n"",l,su);\n\t\trep(i,1,m+1)if(sat::ans[i])printf(""%d "",i);\n\t}\n#ifdef JCVB\n\tdebug(""time: %d\\n"",int(clock()-_time_jc));\n#endif\n\treturn 0;\n}\n\n']",,,"['2-sat', 'binary search']",3100,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\D. Duff in Mafia.json,https://codeforces.com//blog/entry/20971,"Run binary search on the answer (t). For checking if answer is less than or equal to x (check(x)):
+
+First of all delete all edges with destructing time greater than x. Now, if there is more than one pair of edges with the same color connected to a vertex(because we can delete at most one of them), answer is ""No"".
+
+Use 2-Sat. Consider a literal for each edge e (xe). If xe?=?TRUE, it means it should be destructed and it shouldn't otherwise. There are some conditions:
+
+For each vertex v, if there is one (exactly one) pair of edges like i and j with the same color connected to v, then we should have the clause .
+
+For each vertex v, if the edges connected to it are e1,?e2,?...,?ek, we should make sure that there is no pair (i,?j) where 1???i?<?j???k and xe1?=?xe2?=?True. The naive approach is to add a clause  for each pair. But it's not efficient.
+
+ 
+
+The efficient way tho satisfy the second condition is to use prefix or: adding k new literals p1,?p2,?...,?pk and for each j???i, make sure . To make sure about this, we can add two clauses for each pi:  and  (the second one is only for i?>?1).
+
+And the only thing left is to make sure  (there are no two TRUE edges).
+
+This way the number of literals and clauses are .
+
+So, after binary search is over, we should run check(t) to get a sample matching.","['2-sat', 'binary search']",3100,3100,D. Duff in Mafia
+https://codeforces.com//contest/1007/problem/D,197250,,1007D,1007,D. Ants,"There is a tree with n vertices. There are also m ants living on it.
+Each ant has its own color. The i-th ant has two favorite pairs of
+vertices: (a_i, b_i) and (c_i, d_i). You need to tell if it is possible
+to paint the edges of the tree in m colors so that every ant will be
+able to walk between vertices from one of its favorite pairs using only
+edges of his color; if it is possible, you need to print which pair
+every ant should use.
+","['#include <bits/stdc++.h>\nusing namespace std;\ntypedef long long LL;\n\n#define rep(i, a, b) for(int i = a; i < (b); ++i)\n#define trav(a, x) for(auto& a : x)\n#define all(x) x.begin(), x.end()\n#define sz(x) (int)(x).size()\ntypedef long long ll;\ntypedef pair<int, int> pii;\ntypedef vector<int> vi;\n\ntypedef vector<pii> vpi;\n\nstruct Tree {\n\ttypedef int T;\n\tconst T LOW = -1234567890;\n\tT f(T a, T b) { return max(a, b); }\n\n\tint n;\n\tvi s;\n\tvector<vector<int> > stuff;\n\tTree() {}\n\tTree(int m, T def=0) { init(m, def); }\n\tvoid init(int m, T def) {\n\t\tn = 1; while (n < m) n *= 2;\n\t\ts.assign(n + m, def);\n\t\ts.resize(2 * n, LOW);\n\t\tstuff.resize(2 * n);\n\t\tfor (int i = n; i --> 1; )\n\t\t\ts[i] = f(s[i * 2], s[i*2 + 1]);\n\t}\n\tvoid update(int pos, T val) {\n\t\tpos += n;\n\t\ts[pos] = val;\n\t\tfor (pos /= 2; pos >= 1; pos /= 2)\n\t\t\ts[pos] = f(s[pos * 2], s[pos * 2 + 1]);\n\t}\n\tT query(int l, int r, int id) {\n\t\treturn que(1, l, r, 0, n, id);\n\t}\n\tT que(int pos, int l, int r, int lo, int hi, int id) {\n\t\tif (r <= lo || hi <= l) return LOW;\n\t\tif (l <= lo && hi <= r){\n\t\t\tstuff[pos].push_back(id);\n\t\t\treturn s[pos];\n\t\t}\n\t\tint m = (lo + hi) / 2;\n\t\treturn f(que(2 * pos, l, r, lo, m, id),\n\t\t\t\tque(2 * pos + 1, l, r, m, hi, id));\n\t}\n};\n\nstruct Node {\n\tint d, par, val, chain = -1, pos = -1;\n\tvector<int> stuff;\n};\n\nstruct Chain {\n\tint par, val;\n\tvector<int> nodes;\n\tTree tree;\n};\n\nstruct HLD {\n\ttypedef int T;\n\tconst T LOW = -(1<<29);\n\tvoid f(T& a, T b) { a = max(a, b); }\n\n\tvector<Node> V;\n\tvector<Chain> C;\n\n\tHLD(vector<vpi>& g) : V(sz(g)) {\n\t\tdfs(0, -1, g, 0);\n\t\ttrav(c, C){\n\t\t\tc.tree.init(sz(c.nodes), 0);\n\t\t\tfor (int ni : c.nodes)\n\t\t\t\tc.tree.update(V[ni].pos, V[ni].val);\n\t\t}\n\t}\n\n\tvoid update(int node, T val) {\n\t\tNode& n = V[node]; n.val = val;\n\t\tif (n.chain != -1) C[n.chain].tree.update(n.pos, val);\n\t}\n\n\tint pard(Node& nod) {\n\t\tif (nod.par == -1) return -1;\n\t\treturn V[nod.chain == -1 ? nod.par : C[nod.chain].par].d;\n\t}\n\n\t// query all *edges* between n1, n2\n\tpair<T, int> query(int i1, int i2, int id) {\n\t\tT ans = LOW;\n\t\twhile(i1 != i2) {\n\t\t\tNode n1 = V[i1], n2 = V[i2];\n\t\t\tif (n1.chain != -1 && n1.chain == n2.chain) {\n\t\t\t\tint lo = n1.pos, hi = n2.pos;\n\t\t\t\tif (lo > hi) swap(lo, hi);\n\t\t\t\tf(ans, C[n1.chain].tree.query(lo, hi, id));\n\t\t\t\ti1 = i2 = C[n1.chain].nodes[hi];\n\t\t\t} else {\n\t\t\t\tif (pard(n1) < pard(n2))\n\t\t\t\t\tn1 = n2, swap(i1, i2);\n\t\t\t\tif (n1.chain == -1){\n\t\t\t\t\tf(ans, n1.val);\n\t\t\t\t\tV[i1].stuff.push_back(id);\n\t\t\t\t\ti1 = n1.par;\n\t\t\t\t} else {\n\t\t\t\t\tChain& c = C[n1.chain];\n\t\t\t\t\tif(n1.pos){\n\t\t\t\t\t\tf(ans, c.tree.query(n1.pos, sz(c.nodes), id));\n\t\t\t\t\t} else {\n\t\t\t\t\t\tf(ans, c.tree.s[1]);\n\t\t\t\t\t\tc.tree.stuff[1].push_back(id);\n\t\t\t\t\t}\n\t\t\t\t\ti1 = c.par;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\treturn make_pair(ans, i1);\n\t}\n\n\tpii dfs(int at, int par, vector<vpi>& g, int d) {\n\t\tV[at].d = d; V[at].par = par;\n\t\tint sum = 1, ch, nod, sz;\n\t\ttuple<int,int,int> mx(-1,-1,-1);\n\t\ttrav(e, g[at]){\n\t\t\tif (e.first == par) continue;\n\t\t\ttie(sz, ch) = dfs(e.first, at, g, d+1);\n\t\t\tV[e.first].val = e.second;\n\t\t\tsum += sz;\n\t\t\tmx = max(mx, make_tuple(sz, e.first, ch));\n\t\t}\n\t\ttie(sz, nod, ch) = mx;\n\t\tif (2*sz < sum) return pii(sum, -1);\n\t\tif (ch == -1) { ch = sz(C); C.emplace_back(); }\n\t\tV[nod].pos = sz(C[ch].nodes);\n\t\tV[nod].chain = ch;\n\t\tC[ch].par = at;\n\t\tC[ch].nodes.push_back(nod);\n\t\treturn pii(sum, ch);\n\t}\n};\n\nstruct TwoSat {\n\tint N;\n\tvector<vi> gr;\n\tvi values; // 0 = false, 1 = true\n\n\tTwoSat(int n = 0) : N(n), gr(2*n) {}\n\n\tint add_var() { // (optional)\n\t\tgr.emplace_back();\n\t\tgr.emplace_back();\n\t\treturn N++;\n\t}\n\n\tvoid either(int f, int j) {\n\t\tf = max(2*f, -1-2*f);\n\t\tj = max(2*j, -1-2*j);\n\t\tgr[f^1].push_back(j);\n\t\tgr[j^1].push_back(f);\n\t}\n\tvoid set_value(int x) { either(x, x); }\n\n\tvoid at_most_one(const vi& li) { // (optional)\n\t\tif (sz(li) <= 1) return;\n\t\tint cur = ~li[0];\n\t\trep(i,2,sz(li)) {\n\t\t\tint next = add_var();\n\t\t\teither(cur, ~li[i]);\n\t\t\teither(cur, next);\n\t\t\teither(~li[i], next);\n\t\t\tcur = ~next;\n\t\t}\n\t\teither(cur, ~li[1]);\n\t}\n\n\tvi val, comp, z; int time = 0;\n\tint dfs(int i) {\n\t\tint low = val[i] = ++time, x; z.push_back(i);\n\t\ttrav(e, gr[i]) if (!comp[e])\n\t\t\tlow = min(low, val[e] ?: dfs(e));\n\t\t++time;\n\t\tif (low == val[i]) do {\n\t\t\tx = z.back(); z.pop_back();\n\t\t\tcomp[x] = time;\n\t\t\tif (values[x>>1] == -1)\n\t\t\t\tvalues[x>>1] = !(x&1);\n\t\t} while (x != i);\n\t\treturn val[i] = low;\n\t}\n\n\tbool solve() {\n\t\tvalues.assign(N, -1);\n\t\tval.assign(2*N, 0); comp = val;\n\t\trep(i,0,2*N) if (!comp[i]) dfs(i);\n\t\trep(i,0,N) if (comp[2*i] == comp[2*i+1]) return 0;\n\t\treturn 1;\n\t}\n};\n\n// variable number\nint dostuff(TwoSat& ts, Tree& t, int id){\n\tint z = ts.add_var();\n\tif(id >= t.s.size()){\n\t\treturn z;\n\t} else {\n\t\tts.at_most_one(t.stuff[id]);\n\t\tint uses = ts.add_var();\n\t\tfor(int q : t.stuff[id]){\n\t\t\tts.either(~q, uses);\n\t\t}\n\t\tint lz = dostuff(ts, t, 2 * id);\n\t\tint rz = dostuff(ts, t, 2 * id + 1);\n\t\tts.either(~uses, ~lz);\n\t\tts.either(~uses, ~rz);\n\t\tts.either(~uses, z);\n\t\tts.either(~lz, z);\n\t\tts.either(~rz, z);\n\t\treturn z;\n\t}\n}\n\nint main(){\n\tcin.sync_with_stdio(0); cin.tie(0);\n\tint n;\n\tcin >> n;\n\n\tvector<vpi> graph(n);\n\tfor(int i = 0; i < n-1; i++){\n\t\tint a, b;\n\t\tcin >> a >> b;\n\t\ta--; b--;\n\t\tgraph[a].push_back({b,0});\n\t\tgraph[b].push_back({a,0});\n\t}\n\tint m;\n\tcin >> m;\n\tHLD hld(graph);\n\tfor(int i = 0; i < m; i++){\n\t\tint a, b, c, d;\n\t\tcin >> a >> b >> c >> d;\n\t\ta--; b--; c--; d--;\n\t\thld.query(a, b, i);\n\t\thld.query(c, d, ~i);\n\t}\n\tTwoSat ts(m);\n\tfor(Node& v : hld.V){\n\t\tts.at_most_one(v.stuff);\n\t}\n\tfor(Chain& c : hld.C){\n\t\tdostuff(ts, c.tree, 1);\n\t}\n\tif(ts.solve()){\n\t\tcout << ""YES"" << \'\\n\';\n\t\tfor(int i = 0; i < m; i++){\n\t\t\tint r = 2 - ts.values[i];\n\t\t\tcout << r << \'\\n\';\n\t\t}\n\t} else {\n\t\tcout << ""NO"" << \'\\n\';\n\t}\n}\n']",,,"['2-sat', 'data structures', 'trees']",3200,D:\scoala\RESEARCH\MLCP\01_CODEFORCES_DATASET\DIV1\D. Ants.json,https://codeforces.com//blog/entry/60572,"We need to choose one of two paths for each ant so that they will not
+contain a common edge. Letâs make a 2-SAT, and for each ant, we will
+create two contrary vertices: one will denote that we take the first
+path, and another will denote that we take the second path. Then for
+every two paths which share an edge, we add a condition that they canât
+be taken together. Now we just need to check that the 2-SAT has a
+solution.The complexity is .Letâs build a binary tree with leaves for
+each edge. Each vertex of the tree will be associated with some vertex
+of the 2-SAT. The vertex of the tree which covers leaves from to will be
+associated with a vertex of the 2-SAT which says if the edge should be
+painted with a color from to . To build a vertex which is associated
+with a leaf we just need to add for every path of the ant which covers
+the current edge a condition which tells that if we take this path, then
+this vertex is true. And for every non-leaf vertex of the tree we need
+to add three conditions. First and second: if any of the vertices
+associated with the two sons is true, then the vertex associated with
+the current vertex is also true (, ). And third: both vertices
+associated with the two sons canât be true ().The trees will be
+persistent, which means that if the vertex we want already exists, we
+will reuse it.Now we will build such trees recursively. First for the
+children, and then for the current edge. To build a tree for a new edge
+we first take an empty tree, then for each child, we recursively merge
+its tree with the current. If during the merge one of the vertices is
+empty, we return the second vertex. Then we add the paths which end in
+the current vertex.You have to be careful not to add the edges which
+will not be present in the final tree. For example, you can first build
+a tree, and then go through the new vertices one more time and add the
+edges.Then as in the previous solution, we check if there is a solution
+of this 2-SAT.It can be shown that for a vertex of the binary tree which
+covers leaves there will be created no more than instances of this
+vertex, because there are at most ends of the paths connected with these
+leaves and at most vertices which are the LCA of some set of these
+vertices. Now if we summarize it over all the vertices of the binary
+tree, we get approximately . So the total complexity is Let be the
+number of bits in a machine word.Letâs calculate a matrix of ones and
+zeros, where cell is filled with iff the paths and have a common edge.
+We will store this matrix as an array of bitsets.Letâs run a DFS which
+for every edge will return a set of paths that cover it. We will store
+such sets in a map from number of block to a bitmask of length . We
+recursively calculate the sets for the children. Also for every path
+which starts in the vertex, we make a set containing only this path.
+Then if some sets share the same path, we remove it from both. Then we
+merge them by always adding the smaller map to the larger. While doing
+so we iterate over the elements of the smaller map and over the blocks
+of the larger map and add a block of edges to the matrix. For now, it is
+enough to add each edge to the matrix only in one direction. It can be
+shown that it works in .Now we want to transpose the matrix and add it
+to itself to make it complete. To do it we divide it into blocks , and
+transpose them one by one, then swap the blocks. Here is how we
+transpose a block.Assume . We will make iterations. On the iteration we
+will divide the block into subblocks and in each block, we will swap the
+top right quarter and the bottom left quarter. Each iteration can be
+performed in . We can prove by induction that after iterations each
+subblock will be transposed.This step works in .It is easy to get a
+bitset of straight edges and a bitset of reversed edges of the 2-SAT for
+every vertex using this matrix. Now if we store the visited vertices in
+a bitset, we can implement the 2-SAT algorithm in .The total complexity
+is .
+","['2-sat', 'data structures', 'trees']",3200,3200,D. Ants

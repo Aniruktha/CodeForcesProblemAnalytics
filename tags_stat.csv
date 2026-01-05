@@ -1,0 +1,37 @@
+tag,count
+constructive algorithms,1390
+greedy,2404
+math,2327
+geometry,250
+dp,1674
+implementation,2114
+games,176
+number theory,624
+binary search,873
+data structures,1400
+bitmasks,474
+hashing,162
+string suffix structures,66
+strings,580
+brute force,1400
+dfs and similar,737
+graphs,811
+trees,640
+sortings,871
+shortest paths,203
+interactive,158
+two pointers,478
+expression parsing,19
+2-sat,31
+combinatorics,548
+dsu,288
+probabilities,163
+divide and conquer,232
+ternary search,51
+graph matchings,65
+matrices,89
+flows,94
+chinese remainder theorem,15
+schedules,8
+fft,68
+meet-in-the-middle,35
